@@ -353,7 +353,7 @@ class AnimalController {
 
 ## Login User Binding
 
-Bind login user to action's parameter. This functionalities require `JwtAuthFacility` see how to setup user authorization [here](./authorization.md)
+Bind login user to action's parameter. This functionalities require `JwtAuthFacility` see how to setup user authorization [here](./authorization)
 
 ```typescript
 export class AnimalController {
