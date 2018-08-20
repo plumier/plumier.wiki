@@ -1,6 +1,6 @@
 Plumier generate routes directly from controllers. By default it will looks into the `./controller` directory. Except other directory or controller classes specified on the configuration.
 
-## Without Route
+## Without Decorator
 
 If no `@route` decorator provided, generated route will be of type GET. 
 > Parameter binding will be ignored (due to no type information if no decorator provided)
