@@ -1,4 +1,3 @@
-## MongoDB Helper
 Generate [Mongoose](http://mongoosejs.com/) schema based on your domain model.
 
 ## Enable The Functionality

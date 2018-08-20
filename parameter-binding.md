@@ -1,5 +1,3 @@
-# Parameter Binding
-
 Parameter binding will automatically bind provided query string / form body into action parameter. 
 
 > To be able to make parameter binding work properly Plumier need TypeScript design type information, by providing any decorator on the appropriate action. Use `@route` decorator is best practice to make data binding work properly

@@ -1,4 +1,3 @@
-# Testing Tips
 To make testing easy, some tips below will make your testing easier
 
 ## Pick what you need to minimize mock

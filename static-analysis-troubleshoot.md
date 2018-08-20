@@ -1,4 +1,3 @@
-# Static Analysis Troubleshoot
 Plumier will check for issue / possible issue inside your controller and models in boot phase. This feature will disabled in production mode.
 
 Here are list of issue detected by the static analysis and how to fix them.

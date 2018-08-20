@@ -1,5 +1,3 @@
-# Getting Started
-
 In this example we will create a production ready restful api with ability to save data to MongoDB database, do some data sanitation, conversion and validation. Open terminal app and execute commands below:
 
 ```

@@ -1,4 +1,4 @@
-# Route Generation Cheat Sheet
+Plumier generate routes directly from controllers. By default it will looks into the `./controller` directory. Except other directory or controller classes specified on the configuration.
 
 ## Without Route
 
