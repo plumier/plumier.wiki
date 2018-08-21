@@ -60,8 +60,10 @@ const app = new Plumier()
 app.set(new JwtAuthFacility({ secret: "<your secret key>", roleField: async user => getUserRole(user._id) }))
 ```
 
-## All Route is Secured
-By enabling `JwtAuthFacility` all route is secured, means if end user access your API without token they will receive 403.
+## All Routes are Secured
+By enabling `JwtAuthFacility` all routes are secured, means if end user access your API without token they will receive 403.
+
+> You can provided global public authorization if you like it
 
 
 ## Public Route
