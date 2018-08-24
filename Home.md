@@ -18,3 +18,4 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * Middleware 
 * Facility
 * Custom validation
+* Custom Converter
