@@ -20,3 +20,4 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * Custom validation
 * Custom Converter
 * Meta Programming
+* Dependency Injection
