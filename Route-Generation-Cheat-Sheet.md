@@ -169,3 +169,72 @@ POST   category/:type/animal
 PUT    category/:type/animal/:id
 DELETE category/:type/animal/:id
 ```
+
+## Route Based On Controller Directory Hierarchy
+Route generated based the controller directory hierarchy. For example if the controller hierarchy like below:
+
+```
++ controller
+  - home-controller.ts
+  + api
+    + v1
+      - animal-controller.ts
+    + v2
+      - animal-controller.ts
+- app.ts
+```
+
+Application setup:
+
+```typescript
+//app.ts
+const app = new Plumier()
+//setup controller directory on WebApiFacility (or RestfulApiFacility)
+app.set(new WebApiFacility({ controller: "./controller" }))
+    .initialize()
+    .then(koa => koa.listen(8000))
+```
+
+Controllers
+
+```typescript
+//controller/home-controller.ts
+export class HomeController {
+    @route.get("/")
+    index(){
+        return "My Cool Animal API"
+    }
+}
+
+//controller/api/v1/animal-controller.ts
+export class AnimalController {
+    @route.get("")
+    get(){
+        return { name: "Mimi" }
+    }
+}
+
+//controller/api/v2/animal-controller.ts
+export class AnimalController {
+    @route.get(":id")
+    get(id:string){
+        return { name: "Mimi" }
+    }
+
+    @route.get("")
+    all(){
+        return [{ name: "Mimi" }]
+    }
+}
+```
+
+Route generated:
+
+```
+GET /
+GET /api/v1/animal
+GET /api/v2/animal/:id
+GET /api/v2/animal
+```
+
+Note that AnimalController will have their own root route based on their directory.
