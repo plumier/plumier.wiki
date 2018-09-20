@@ -170,8 +170,31 @@ PUT    category/:type/animal/:id
 DELETE category/:type/animal/:id
 ```
 
+## Multiple Route Decorator
+Multiple routes can be applied to an action, this functionalities needed for example when hosting an SPA with url rewrite
+
+```typescript
+export class HomeController {
+    @route.get("/")
+    @route.get("/home")
+    @route.get("/about-us")
+    @route.get("/cart")
+    index(id:number){
+        //serve file
+    }
+}
+```
+
+```
+GET /
+GET /home
+GET /about-us
+GET /cart
+```
+
+
 ## Route Based On Controller Directory Hierarchy
-Route generated based the controller directory hierarchy. For example if the controller hierarchy like below:
+Route generated based on controller directory hierarchy. For example if the controller hierarchy like below:
 
 ```
 + controller
