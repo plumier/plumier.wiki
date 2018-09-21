@@ -180,7 +180,7 @@ export class HomeController {
     @route.get("/about-us")
     @route.get("/cart")
     index(id:number){
-        //serve file
+        return response.file("<file path>")
     }
 }
 ```
