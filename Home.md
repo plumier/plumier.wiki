@@ -21,5 +21,6 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * [Facility](facility)
 * [Custom validation](custom-validation)
 * [Custom Converter](custom-converter)
+* [Custom Parameter Binder](custom-parameter-binder)
 * [Meta Programming](meta-programming)
 * [Dependency Injection](dependency-injection)
