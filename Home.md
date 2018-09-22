@@ -10,6 +10,7 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * [Parameter binding](parameter-binding)
 * [Validation](validation)
 * [Authorization](authorization)
+* [File Upload](file-upload)
 * [Mongoose Helper](mongoose-helper)
 * [Static controller analysis](static-analysis-troubleshoot)
 * [Testing tips](testing-tips)
