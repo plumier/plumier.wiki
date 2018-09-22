@@ -363,3 +363,30 @@ export class AnimalController {
 ```
 
 `User` type is type of claim that you specify when you sign the access token.
+
+## Create Custom Parameter Binding
+Custom parameter binding can be created easily by creating custom decorator.
+
+For example we want to create parameter binder for ip address (instead of using `@bind.request("ip")`)
+
+```typescript
+import {decorateParameter} from "@plumjs/reflect"
+
+export function ip(){
+    return decorateParameter(<BindingDecorator>{ 
+        type: "ParameterBinding", 
+        process: ctx => ctx.request.ip
+    })
+}
+```
+
+That's it! the main logic of our parameter binding is in the `process` method of `BindingDecorator`. We can use our `ip` decorator like below:
+
+```typescript
+export class AnimalController {
+    @route.get()
+    save(@ip() ipAddress:string){
+
+    }
+}
+```
