@@ -14,5 +14,6 @@
 * [Facility](facility)
 * [Custom validation](custom-validation)
 * [Custom Converter](custom-converter)
+* [Custom Parameter Binder](custom-parameter-binder)
 * [Meta Programming](meta-programming)
 * [Dependency Injection](dependency-injection)
