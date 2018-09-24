@@ -8,6 +8,14 @@ const app = new Plumier()
 app.set(new ServeStaticFacility({ root: join(__dirname, "./assets") }))
 ```
 
+You can serve multiple folder by specifying multiple facility
+
+```typescript
+const app = new Plumier()
+app.set(new ServeStaticFacility({ root: join(__dirname, "./assets") }))
+app.set(new ServeStaticFacility({ root: join(__dirname, "./images") }))
+```
+
 ## Serve Single File From Controller
 Its possible to serve single file from controller by using `FileActionResult` or `response.file()`
 
