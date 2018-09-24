@@ -5,6 +5,7 @@
 * [Validation](validation)
 * [Authorization](authorization)
 * [File Upload](file-upload)
+* [Serve Static Files](serve-static)
 * [Mongoose Helper](mongoose-helper)
 * [Static controller analysis](static-analysis-troubleshoot)
 * [Testing tips](testing-tips)
