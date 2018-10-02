@@ -1,209 +1,21 @@
-Parameter binding will automatically bind provided query string / form body into action parameter. 
+Parameter binding is a process on passing request part (context/query/body) into action parameters. Plumier provided 3 kind of parameter binding: Decorator Binding, Name Binding, Model Binding. 
 
-> To be able to make parameter binding work properly Plumier need TypeScript design type information, by providing any decorator on the appropriate action. Use `@route` decorator is best practice to make data binding work properly
+* Decorator binding: Bind specific koa context into action parameter by using `@bind` decorator.
+* Name binding: Bind query or request body part into action parameter based on parameter name.
+* Model binding: Bind request body into parameter which is of type custom class and doesn't match above criteria (decorator binding, name binding)
 
-### Number Binding
+## Behavior
+In order to properly bound the request, plumier use priority based on parameter binding kind above.
 
-```typescript
-export class AnimalController {
-    @route.get()
-    get(id:number){}
-}
-```
-id parameter will automatically convert to `number` inside `get` action
-```
-GET /animal/get?id=123    -> 123
-GET /animal/get?id=123.33 -> 123.33
-GET /animal/get?id=hello  -> Error status 400 
-```
+* Decorator binding is be the first priority
+* Name binding is the second priority
+* Model binding is the last
 
-### Boolean Binding
-```typescript
-export class AnimalController {
-    @route.get()
-    get(id:boolean){}
-}
-```
-id parameter will automatically convert to `boolean` inside `get` action
-```
-GET /animal/get?id=ON    -> true
-GET /animal/get?id=on    -> true
-GET /animal/get?id=On    -> true
-GET /animal/get?id=TRUE  -> true
-GET /animal/get?id=True  -> true
-GET /animal/get?id=true  -> true
-GET /animal/get?id=Hello -> Error status 400 
-// working values (case insensitive): 
-// ON, OFF, YES, NO, TRUE, FALSE, 1, 0
-```
+Its mean when an action parameter decorated with `@bind` decorator it will not further check for name binding nor model binding. If an action parameter doesn't decorated with `@bind` but its name match with a query parameter, it will not further check for model binding and so on.
 
-### Date Binding
-```typescript
-export class AnimalController {
-    @route.get()
-    get(id:Date){}
-}
-```
-id parameter will automatically convert to `Date` inside `get` action
-```
-GET /animal/get?id=2018-2-1    -> equals to new Date(2018, 2, 1)
-GET /animal/get?id=hello       -> Error status 400
-```
 
-### Domain Binding
-Domain binding only works for POST and PUT method
-
-> To be able to make Domain binding work properly, the domain model must use [Parameter Properties](https://www.typescriptlang.org/docs/handbook/classes.html#parameter-properties) and any of decorator (on the constructor, or on any of constructor parameter decorator). Best practice is using `@domain()` decorator on the top of any dto.
-
-```typescript
-@domain() //any decorator will works
-class Animal {
-    constructor(
-        public id:number,
-        public name:string,
-        public deceased:boolean,
-        public birthday:Date
-    ){}
-}
-
-export class AnimalController {
-    @route.post()
-    save(model:Animal){}
-}
-```
-model parameter will automatically convert to `Animal` inside `save` action
-```
-POST /animal/save
-JSON Payload: { id: "200", name: "Mimi", deceased: "ON", birthday: "2018-1-1" }
-Result: 
-AnimalController {
-    id: 200,
-    name: "Mimi",
-    deceased: true,
-    birthday: Date //equals to new Date(2018,1,1)
-}
-```
-
-### Nested Domain Binding
-```typescript
-@domain()
-class Client {
-    constructor(
-        public id: number,
-        public name: string,
-        public join: Date
-    ) { }
-}
-@domain()
-class Animal {
-    constructor(
-        public id: number,
-        public name: string,
-        public deceased: boolean,
-        public birthday: Date,
-        public owner: Client
-    ) { }
-}
-
-export class AnimalController {
-    @route.post()
-    save(model:Animal){}
-}
-```
-model parameter will automatically convert to `Animal` inside `save` action
-```
-POST /animal/save
-JSON Payload: {
-    id: "200",
-    name: "Mimi",
-    deceased: "ON",
-    birthday: "2018-1-1",
-    owner: {
-        id: "400",
-        name: "John Doe",
-        join: "2015-1-1"
-    }
-}
-
-Result: 
-Animal {
-    birthday: new Date("2018-1-1"), 
-    deceased: true, 
-    id: 200, 
-    name: "Mimi",
-    owner: Client {
-        id: 400,
-        name: "John Doe",
-        join: new Date("2015-1-1")
-    }
-}
-```
-
-### Bind Request Body to Some Parameters
-Its best practice to bind request body to a domain model class, but if you don't want to add another class, it can be bound to some action parameters.
-
-```typescript
-export class AnimalController {
-    @route.post()
-    save(id:number, name:string, deceased:boolean, birthday:Date){}
-}
-```
-
-Sending POST payload below will bound body property to the parameters properly
-
-```
-POST /animal/save
-JSON Payload: { id: "200", name: "Mimi", deceased: "ON", birthday: "2018-1-1" }
-```
-
-If you have a mix request query and body, plumier will identified properly as long as they have different name, 
-
-```typescript
-export class AnimalController {
-    @route.post()
-    save(id:number, name:string, deceased:boolean, birthday:Date, type:string){}
-}
-```
-
-```
-POST /animal/save?type=HappyPet
-JSON Payload: { id: "200", name: "Mimi", deceased: "ON", birthday: "2018-1-1" }
-```
-
-The order of the action parameter is not important. Plumier bind the parameter based on name.
-
-### Array Binding
-Array binding a little bit different due to TypeScript [design type emit limitation](https://github.com/Microsoft/TypeScript/issues/12463).
-
-Plumier provided `@array(TypeConstructor)` to give proper type conversion for parameter binding.
-
-```typescript
-@domain() 
-class AnimalDto {
-    constructor(
-        public id:number
-        public name:string
-        public deceased:boolean
-        public birthday:Date
-    ){}
-}
-
-export class AnimalController {
-    @route.post()
-    save(@array(AnimalDto) model:AnimalDto[]){}
-}
-```
-```
-POST /animal/save
-JSON Payload: [{ id: "200", name: "Mimi", deceased: "ON", birthday: "2018-1-1" }]
-Result: 
-[{
-    id: 200,
-    name: "Mimi",
-    deceased: true,
-    birthday: Date //equals to new Date(2018,1,1)
-}]
-```
+## Decorator Binding
+Bind action parameter using `@bind` decorator, there are 5 types of decorator bindings.
 
 ### Ctx Binding
 Bind Koa context to action's parameter 
@@ -349,7 +161,7 @@ class AnimalController {
 }
 ```
 
-## Login User Binding
+### Login User Binding
 
 Bind login user to action's parameter. This functionalities require `JwtAuthFacility` see how to setup user authorization [here](./authorization)
 
@@ -364,29 +176,124 @@ export class AnimalController {
 
 `User` type is type of claim that you specify when you sign the access token.
 
-## Create Custom Parameter Binding
-Custom parameter binding can be created easily by creating custom decorator.
+### File Parser Binding
+Bind multi part file parser into action parameter, see more detail on [File Upload Section](file-upload#Bind-File-Parser)
 
-For example we want to create parameter binder for ip address (instead of using `@bind.request("ip")`)
 
-```typescript
-import {decorateParameter} from "@plumjs/reflect"
+## Name Binding
+Action parameter automatically assigned with query parameter or part of body request based on its name. For example: 
 
-export function ip(){
-    return decorateParameter(<BindingDecorator>{ 
-        type: "ParameterBinding", 
-        process: ctx => ctx.request.ip
-    })
-}
+```
+GET /animal/get?type=canine&page=1
 ```
 
-That's it! the main logic of our parameter binding is in the `process` method of `BindingDecorator`. We can use our `ip` decorator like below:
-
 ```typescript
-export class AnimalController {
+class AnimalController {
     @route.get()
-    save(@ip() ipAddress:string){
-
-    }
+    get(type:string, page:number){}
 }
 ```
+
+`type` and `page` parameter above automatically assigned with `canine` and `1`. 
+
+```
+POST /auth/login
+body:
+{
+    username: "admin",
+    password: "super secret pwd"
+}
+```
+
+```typescript
+class AuthController {
+    @route.post()
+    login(username:string, password:string){}
+}
+```
+
+`username` and `password` will automatically assigned with part of request body `admin` and `super secret pwd`.
+
+More complex example:
+
+```
+POST /animal/save?type=canine
+body: 
+{ 
+    name: "Mimi", 
+    birthDate: "2018-1-1", 
+    owner: { firstName: "John", lastName: "Doe" }
+}
+```
+
+
+```typescript
+@domain()
+class Human {
+    constructor(
+        firstName:string,
+        lastName:string
+    ){}
+}
+    
+
+@domain()
+class Animal{
+    constructor(
+        public name:string,
+        public birthDate:Date,
+        public owner:Human
+    )
+}
+
+class AnimalController {
+    @route.post()
+    save(type:string, name:string, birthDate:Date, owner:Human){}
+}
+```
+
+Example above showing that `type` parameter assigned with the query string `canine` and the request body spread into 3 parameters `name`, `birthDate` and `owner`.
+
+
+## Model Binding 
+Model binding is the default behavior of parameter binding. Plumier by default will assigned request body to any parameter that has custom class type and doesn't match any binding criteria (Name Binding/Decorator binding).
+
+```typescript
+@domain()
+class Human {
+    constructor(
+        firstName:string,
+        lastName:string
+    ){}
+}
+    
+
+@domain()
+class Animal{
+    constructor(
+        public name:string,
+        public birthDate:Date,
+        public owner:Human
+    )
+}
+
+class AnimalController {
+    @route.post()
+    save(type:stirng, animal:Animal){}
+}
+```
+
+Request
+
+```
+POST /animal/save?type=canine
+body: 
+{ 
+    name: "Mimi", 
+    birthDate: "2018-1-1", 
+    owner: { firstName: "John", lastName: "Doe" }
+}
+```
+
+Above code, the `animal` parameter in `save` action will automatically bound with request body.
+

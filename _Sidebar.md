@@ -1,7 +1,8 @@
 ## Guides
-* [Project Setup](project-setup)
+* Project Setup 
 * [Route Cheat Sheet](route-generation-cheat-sheet)
 * [Parameter binding](parameter-binding)
+* [Converters](converters)
 * [Validation](validation)
 * [Authorization](authorization)
 * [File Upload](file-upload)
@@ -11,10 +12,11 @@
 * [Testing tips](testing-tips)
 
 ## Advanced Topic
-* [Middleware](middleware)
-* [Facility](facility)
-* [Custom validation](custom-validation)
-* [Custom Converter](custom-converter)
-* [Custom Parameter Binder](custom-parameter-binder)
-* [Meta Programming](meta-programming)
-* [Dependency Injection](dependency-injection)
+
+* Middleware
+* Facility
+* Custom validation
+* [Custom Parameter Binding](custom-parameter-binding)
+* Custom Converter
+* Meta Programming
+* Dependency Injection
