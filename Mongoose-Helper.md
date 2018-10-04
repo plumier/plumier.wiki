@@ -100,7 +100,7 @@ class Parent {
 //parent
 {
     name: String,
-    child: { type: [Schema.Types.ObjectId], ref: "Parent" }
+    child: { type: [Schema.Types.ObjectId], ref: "Child" }
 }
 ```
 
