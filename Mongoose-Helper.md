@@ -139,3 +139,44 @@ export class User {
     ) { }
 }
 ```
+
+## POST Form With Relational Data
+Mongoose helper provided custom object converter, so it possible to post relational data from HTML Form by providing the ObjectId of the child model.
+
+```typescript
+//domains
+@collection()
+class Image {
+    constructor(
+        public name: string
+    ) { }
+}
+@collection()
+class Animal {
+    constructor(
+        public name: string,
+        @array(Image)
+        public images: Image[]
+    ) { }
+}
+const ImageModel = model(Image)
+const AnimalModel = model(Animal)
+
+//controller
+class AnimalController {
+    @route.post()
+    async save(data: Animal) {
+        const newly = await new AnimalModel(data).save()
+        return newly._id
+    }
+}
+```
+
+Above code showing that we created a route named `POST /animal/save` which will save Animal information with relational data which is images data that previously saved. Below request will be valid:
+
+```
+POST /animal/save
+payload:
+{name: "Mimi", images: ["507f191e810c19729de860ea", "507f191e810c19729de239ca"]}
+```
+
