@@ -5,7 +5,7 @@ Example below we will create parameter binder for ip address (instead of using `
 
 
 ```typescript
-import {decorateParameter} from "@plumjs/reflect"
+import {decorateParameter} from "tinspector"
 
 export function ip(){
     return decorateParameter(<BindingDecorator>{ 

@@ -146,7 +146,7 @@ For example we will validate if provided Age should more than 18 years.
 
 ```typescript
 import { ValidatorDecorator } from "@plumjs/core";
-import { decorateParameter } from "@plumjs/reflect";
+import { decorateParameter } from "tinspector";
 
 export function is18plus(){
     return decorateParameter(<ValidatorDecorator>{
