@@ -235,16 +235,6 @@ class Human {
         lastName:string
     ){}
 }
-    
-
-@domain()
-class Animal{
-    constructor(
-        public name:string,
-        public birthDate:Date,
-        public owner:Human
-    )
-}
 
 class AnimalController {
     @route.post()
