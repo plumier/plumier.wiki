@@ -250,15 +250,6 @@ Model binding is the default behavior of parameter binding. Plumier by default w
 
 ```typescript
 @domain()
-class Human {
-    constructor(
-        firstName:string,
-        lastName:string
-    ){}
-}
-    
-
-@domain()
 class Animal{
     constructor(
         public name:string,
