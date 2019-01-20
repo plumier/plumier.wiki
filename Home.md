@@ -15,10 +15,10 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * [Mongoose Helper](mongoose-helper)
 * [Static controller analysis](static-analysis-troubleshoot)
 * [Testing tips](testing-tips)
+* [Middleware](middleware)
+* [Facility](facility)
 
 ## Advanced Topic
-* [Middleware](middleware)
-* Facility
 * [Custom Validator](custom-validator)
 * [Custom Parameter Binding](custom-parameter-binding)
 * [Custom Converter](custom-converter)

@@ -1,3 +1,4 @@
+
 ## Guides
 * [Route Cheat Sheet](route-generation-cheat-sheet)
 * [Parameter binding](parameter-binding)
@@ -9,10 +10,10 @@
 * [Mongoose Helper](mongoose-helper)
 * [Static controller analysis](static-analysis-troubleshoot)
 * [Testing tips](testing-tips)
+* [Middleware](middleware)
+* [Facility](facility)
 
 ## Advanced Topic
-* [Middleware](middleware)
-* Facility
 * [Custom Validator](custom-validator)
 * [Custom Parameter Binding](custom-parameter-binding)
 * [Custom Converter](custom-converter)
