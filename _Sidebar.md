@@ -1,5 +1,4 @@
 ## Guides
-* Project Setup 
 * [Route Cheat Sheet](route-generation-cheat-sheet)
 * [Parameter binding](parameter-binding)
 * [Converters](converters)
@@ -12,11 +11,10 @@
 * [Testing tips](testing-tips)
 
 ## Advanced Topic
-
-* Middleware
+* [Middleware](middleware)
 * Facility
-* Custom validation
+* [Custom Validator](custom-validator)
 * [Custom Parameter Binding](custom-parameter-binding)
-* Custom Converter
+* [Custom Converter](custom-converter)
 * Meta Programming
 * Dependency Injection

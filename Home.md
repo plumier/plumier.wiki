@@ -5,7 +5,6 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * Video [Create Secure and Robust NodeJS Restful API using Plumier](https://youtu.be/Y2eKjhPsWTA)
 
 ## Guides
-* Project Setup 
 * [Route Cheat Sheet](route-generation-cheat-sheet)
 * [Parameter binding](parameter-binding)
 * [Converters](converters)
@@ -18,10 +17,9 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * [Testing tips](testing-tips)
 
 ## Advanced Topic
-
-* Middleware
+* [Middleware](middleware)
 * Facility
-* Custom validation
+* [Custom Validator](custom-validator)
 * [Custom Parameter Binding](custom-parameter-binding)
 * [Custom Converter](custom-converter)
 * Meta Programming
