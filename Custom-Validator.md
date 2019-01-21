@@ -1,20 +1,6 @@
 
 
-Custom validator can be created using [tinspector](https://github.com/ktutnik/tinspector) `decorateParameter` with type `ValidatorDecorator` 
-
-```typescript 
-interface ValidatorDecorator {
-    type: "ValidatorDecorator",
-    validator: ValidatorFunction,
-    name: string
-}
-```
-
-* `type` required, to specify the name of the decorator
-* `validator` required, the implementation of the validation 
-* `name` required, name of the validator
-
-Validator function signature is like below:
+Custom validator can be created using `@val.custom` decorator, you can wrap the `@val.custom` inside a function and make a new validator decorator, and provide logic on the Validator function callback. Validator function signature is like below:
 
 ```typescript 
 (value: string, ctx:Context) => Promise<string | undefined>
@@ -25,18 +11,13 @@ Validator function signature is like below:
 * return value: return error message if not valid, or return `undefined` for valid value.
 
 ### Example
-For example we will validate if provided Age should more than 18 years.
+For example we will create an age restriction validator which restrict only 18+ age allowed.
 
 ```typescript
-import { ValidatorDecorator } from "@plumjs/core";
-import { decorateParameter } from "tinspector";
+import { val } from "@plumjs/plumier";
 
 export function is18plus(){
-    return decorateParameter(<ValidatorDecorator>{
-        type: "ValidatorDecorator",
-        name: "my-validator:18+",
-        validator: async val => parseInt(val) < 18 : "Should greater than 18 years old" : undefined
-    })
+    return val.custom(async val => parseInt(val) < 18 : "Should greater than 18 years old" : undefined)
 }
 ```
 

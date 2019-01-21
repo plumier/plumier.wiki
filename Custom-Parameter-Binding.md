@@ -1,21 +1,18 @@
 
-Custom parameter binding can be created easily by using custom decorator. Plumier provided `decorateParameter` function for easily create a parameter decorator
+Custom parameter binding can be created easily by using `@bind.custom` decorator. You can create a new decorator by wrap the `@bind.custom` decorator inside a function.
 
 Example below we will create parameter binder for ip address (instead of using `@bind.request("ip")`)
 
 
 ```typescript
-import {decorateParameter} from "tinspector"
+import {bind} from "@plumjs/plumier"
 
 export function ip(){
-    return decorateParameter(<BindingDecorator>{ 
-        type: "ParameterBinding", 
-        process: ctx => ctx.request.ip
-    })
+    return bind.custom(ctx => ctx.request.ip)
 }
 ```
 
-The main logic of parameter binding is in the `process` method of `BindingDecorator` which is a call back function with signature:
+The main logic of parameter binding is in inside the function callback, where the logic of which part of the context will be bound to the parameter. The call back function signature is like below:
 
 ```typescript
 process: (context:Koa.Context) => any
