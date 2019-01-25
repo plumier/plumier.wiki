@@ -15,7 +15,7 @@ Todo can be deleted using delete hyperlink on the right (only visible when hover
 
 The UI will be like below:
 
-![todo app](../images/01-todo-app.png)
+![todo app](images/01-todo-app.png)
 
 You can download the complete source code of the project [here](https://github.com/ktutnik/plumier-sql-react-starter/tree/tutorial-01-simple-todo)
 
