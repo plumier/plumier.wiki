@@ -1,6 +1,6 @@
 
 ## Tutorial
-* [01 - Simple TODO App](tutorial/01-todo-app)
+* [01 - Simple TODO App](tutorial-01-simple-todo-app)
 
 ## Guides
 * [Route Cheat Sheet](route-generation-cheat-sheet)
