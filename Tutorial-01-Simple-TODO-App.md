@@ -1,11 +1,11 @@
 In this tutorial we will created a simple TODO app using Plumier, SQL and ReactJS. There will be 3 main part on this tutorial:
 
 1. Create core project that will contains shareable domain that can be used by UI and Server
-2. Create simple restful service using Plumier for TODO app. Uses [knex](https://knexjs.org/) for data access that can target many databases. And use schema migration to proper version control the database schema.
+2. Create simple restful service using Plumier for TODO app. Uses [knex](https://knexjs.org/) for data access that can target many databases. And use schema migration to proper version control the database schema. Add validation to the domain
 3. Create simple UI for TODO app which calls the restful service provided by Plumier. For simplicity and future support we use the new react hook feature.
 
 # Project Description
-We will create the simplest TODO App so someone with basic understanding can follow this tutorial.
+We will create a simple TODO App so someone with basic understanding of web programming can follow this tutorial.
 
 TODO App has one textbox input to submit the todo. Submitting todo done by pressing enter. Todo text should not longer than 64 characters.
 
@@ -17,13 +17,14 @@ The UI will be like below:
 
 ![todo app](images/01-todo-app.png)
 
-You can download the complete source code of the project [here](https://github.com/ktutnik/plumier-sql-react-starter/tree/tutorial-01-simple-todo)
+You can download the complete source code of the project [here](https://github.com/ktutnik/plumier-sql-react-starter/archive/tutorial-01-simple-todo.zip)
 
 # Prerequisite
 To be able to successfully create the app you need to install software below:
 * [NodeJS](https://nodejs.org/en/download/) version 10+ (required)
 * [VSCode](https://code.visualstudio.com/download) (recommended)
 * [Yarn](https://yarnpkg.com/lang/en/docs/install) (required)
+* [httpie](https://httpie.org/#installation) is a command line http client that will be used to test restful service.
 
 # Project Setup
 We will use [Plumier SQL React Basic Starter](https://github.com/ktutnik/plumier-sql-react-starter) for easier setup the project. It already setups:
@@ -180,7 +181,273 @@ Check using MySQL client app (PHP My Admin or other) if our `Todo` table created
 
 ![schema](images/01-table-schema.png)
 
-# Program Restful Service
+# Plumier Route Generation System
+To serve a restful service we need to create controller to handle requested resources. Plumier by default will look into `controller` folder and generate resource route based on pattern below:
+
+```
+/<directories>/<controller name>/action/<parameters>
+```
+
+First Plumier will look into directories as the root route. Next it will traverse through all `.ts` or `.js` files and look into classes which named end with `Controller` (in case sensitive). Next it will traverse through all method contains by controller. 
+
+Plumier has `@route` decorator to override the route http method (GET, POST, PUT, DELETE). 
+
+Complex route can be generated using above logic, refer to [route generation cheat sheet](route-generation-cheat-sheet) for more information.
+
+# Routes
+Now we ready to program the restful service. To follow restful best practice we will created several routes to serve the resource request.
+
+| Route         | Method | Description       |
+| ------------- | ------ | ----------------- |
+| /api/todo     | GET    | Get all todo      |
+| /api/todo/:id | GET    | Get todo by id    |
+| /api/todo     | POST   | Add todo          |
+| /api/todo/:id | PUT    | Modify todo by id |
+| /api/todo/:id | DELETE | Delete todo by id |
+
+All above route resources will be handled by one controller named `TodoController`. Notice the name end by `Controller`. We will put this controller insde `api` directory so Plumier will generate `/api/todo` route properly.
+
+Navigate to `packages/server/src/controller` add `api` directory. Add `todo-controller.ts` folder inside `api` directory and type code below:
+
+```typescript
+import { route } from "@plumjs/core"
+import { Todo } from "core"
+
+import { Repository } from "../../repository/generic-repository"
+import { val } from "@plumjs/plumier";
+
+export class TodoController {
+    private readonly repo = new Repository<Todo>("Todo")
+
+    @route.get("")
+    all(@val.optional() offset = 0, @val.optional() limit = 50) {
+        return this.repo.find({ deleted: false }, offset, limit)
+    }
+
+    @route.get(":id")
+    get(id: number) {
+        return this.repo.findById(id)
+    }
+
+    @route.post("")
+    save(data: Todo) {
+        return this.repo.add(data)
+    }
+
+    @route.put(":id")
+    update(id: number, @val.partial(Todo) data: Partial<Todo>) {
+        return this.repo.update(id, data)
+    }
+
+    @route.delete(":id")
+    delete(id: number) {
+        return this.repo.delete(id)
+    }
+}
+```
+
+Save the file and watch  VSCode integrated terminal will print messages showing some routes generated
+
+```
+Route Analysis Report
+[1] 1. TodoController.all(offset, limit) -> GET    /api/todo
+[1] 2. TodoController.get(id)            -> GET    /api/todo/:id
+[1] 3. TodoController.save(data)         -> POST   /api/todo
+[1] 4. TodoController.update(id, data)   -> PUT    /api/todo/:id
+[1] 5. TodoController.delete(id)         -> DELETE /api/todo/:id
+[1] 6. HomeController.index()            -> GET    /
+```
+
+### Code Explanation
+The controller code above enough to serve all required routes. Let take a closer look at the code, we will examine the code part by part.
+
+```typescript 
+private readonly repo = new Repository<Todo>("Todo")
+```
+
+Above code create a readonly property with instance of generic repository with some common CRUD functionalities which will interact with the database. `Todo` string passed in the constructor is the name of the table.
+
+```typescript
+@route.get("")
+all(@val.optional() offset = 0, @val.optional() limit = 50) {
+    return this.repo.find({ deleted: false }, offset, limit)
+}
+```
+
+Above code will generate route `GET /api/todo?ofset=<number>&limit=<number>` offset and limit is optional.
+
+`@route.get("")` means the `all` method should generated into `GET` route but the method name should be skipped, thus make Plumier only generate `/<directories>/<controller name>` without method name.
+
+Try experimenting with the route decorator, lets remove the double quote become `@route.get()` and save the file. Notice in the VSCode integrated terminal the generated route will become `GET /api/todo/all`. Without double quote means the decorator will only override the http method without skipping the method name. Refer to [route generation cheat sheet](route-generation-cheat-sheet) for more information.
+
+`offset` and `limit` parameter will automatically bound with the query string. For example if you provided `/api/todo?offset=50&limit=50` then the `limit` parameter will populated with 50 and `offset` parameter will populated with 50.
+
+Both parameter is optional and provided with default value. So if we provided `/api/todo?offset=50` the `offset` parameter will got 50 and the `limit` parameter will populated with its default value 50.
+
+`all` method than call generic repository `find` method and passed `{ deleted: false}`. Its mean we only take all records that has `deleted` column `false`.
 
 
-# Validation
+```typescript
+@route.get(":id")
+get(id: number) {
+    return this.repo.findById(id)
+}
+```
+
+Above code will generate route `GET /api/todo/:id`. `@route.get(":id")` is a relative route (route that is not started with `/`) so it will replace the method name `get` with `/:id`.
+
+The generated route `/api/todo/:id` will bound the `:id` parameter with the `id` parameter of the `get` method. Means if we provided `/api/todo/10` the `id` parameter will populated with 10.
+
+The `get` method then call `findById` method of the generic repository, it will return single todo records based on provided id. In our current todo app this method will not be used, but we still provided it for future requirement.
+
+```typescript
+@route.post("")
+save(data: Todo) {
+    return this.repo.add(data)
+}
+```
+
+New things on the above code is the parameter binding, its called [model binding](https://github.com/ktutnik/plumier/wiki/parameter-binding#model-binding). The `data` parameter will automatically bound with the POST Body. It received JSON or URL Encoded value.
+
+The POST body will automatically converted into `Todo` domain class, all its properties will populated / converted into appropriate data type based on property type. We will get deeper explanation on testing  restful service on the next section.
+
+```typescript
+@route.put(":id")
+update(id: number, @val.partial(Todo) data: Partial<Todo>) {
+    return this.repo.update(id, data)
+}
+```
+
+New things on the code above is the `@val.partial(Todo)` decorator. The decorator means it tells Plumier validator to make all the properties of `Todo` class is optional. 
+
+The `delete` has no special differ than previous method so we will not discussed them. 
+
+# Testing Restful Service
+We will use [httpie](https://httpie.org) to test our new created restful api. httpie is a multi platform command line http client seems like curl but simpler. Go grab and install it based on your operating system.
+
+### Adding todos
+We will start testing adding some todo to database by calling `POST /api/todo` and provided some post body.
+
+Make sure the project started by execute `$ yarn start` command on the VSCode integrated terminal.
+
+Next, still in the VSCode integrated terminal add new terminal by clicking big plus icon on the top right. 
+
+Like we mention before, restful service already hosted at `http://localhost:8000` so we can test using that url. Execute code below on the VSCode integrated terminal:
+
+```bash
+$ http :8000/api/todo title="Buy 5 milks"
+```
+
+Above code will send a POST method with specific post body. httpie understands we issue a POST method without specifying them. It look for the `title="Buy 5 milks"` which assignment sign which mean its a POST body. We also don't specify `http://localhost` because by providing `:8000` httpie will understand that it `http://localhost:8000`
+
+Add more data to the restful api, try also experiment with the `complete` property like below:
+
+```bash
+$ http :8000/api/todo title="Buy 5 milks" completed="TRUE"
+```
+
+Above code will create todo that already completed. `TRUE` value will automatically converted into boolean like we specified on our `Todo` domain
+
+### Testing Validation 
+We didn't specify any validation explicitly, but Plumier already done some basic validation implicitly. 
+
+Try executing bad command below:
+
+```bash
+$ http :8000/api/todo title="Buy 5 milks" completed=123456
+```
+
+Above code will return http status 400 (bad request) because we provided a numeric value for a boolean property. It also response a validation message below
+
+```json
+[
+    {
+        "messages": [
+            "Unable to convert \"123456\" into Boolean"
+        ],
+        "path": [
+            "data",
+            "completed"
+        ]
+    }
+]
+```
+
+Try anohter bad command below
+
+```bash
+$ http :8000/api/todo title="Buy 5 milks" otherProp="lorem ipsum dolor sit amet"
+```
+
+Above code will executed successfully with response status 200, but the `otherProp` property sanitized (excluded) properly from the `Todo` domain. 
+
+
+### Getting todos
+We get list of todos by using `GET /api/todo`, execute command below ont he VSCode integrated terminal
+
+```bash
+$ http :8000/api/todo
+```
+
+Above code will return list fo added todos that previously added. 
+
+### Modify Todo
+We wil try modify added todo using `PUT /api/todo/:id`, we will need an ID of specific todo that will be updated. You can get them by executing `$ http :8000/api/todo` command.
+
+Try executing command below:
+
+```bash
+$ http PUT :8000/api/todo/<id> title="Put mimi in the cage"
+```
+
+Change `<id>` with appropriate id you like. 
+
+Try executing command below:
+
+```bash
+$ http PUT :8000/api/todo/<id> completed="TRUE"
+```
+
+Above code will executed successfully even we only provided `complete` property. Plumier will not complain about the missing `title` because we already provided `@val.partial(Todo)` decorator on the appropriate parameter, its mean all properties of `Todo` domain is optional.
+
+# Adding More Validation
+Our restful api already work perfect like expected, except one thing. We already specified on our schema migration the length of `title` column is 64. So far posting `title` with string longer than 64 will cause internal server error 500.
+
+To fix that we need to add length validation on our domain like below:
+
+```typescript
+@domain()
+export class Todo extends DomainBase {
+    constructor(
+        @val.length({ max: 64 }) 
+        public title: string,
+        @val.optional()
+        public completed?: boolean
+    ) { super() }
+}
+```
+
+`@val.length({max: 64})` above the `title` property will make sure the length of the string provided will be validated before controller executed.
+
+If provided string longer than 64, Plumier will response with http status 422 (Unprocessable Entity) with response message:
+
+```json
+[
+    {
+        "messages": [
+            "Invalid length"
+        ],
+        "path": [
+            "data",
+            "title"
+        ]
+    }
+]
+```
+
+If you don't like the validation message returned, you can specify it your self on the decorator like below:
+
+```typescript
+@val.length({max: 64, message: "Provided string is longer than 64 characters" })
+```
+
