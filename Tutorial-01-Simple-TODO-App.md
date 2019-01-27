@@ -1,7 +1,7 @@
 In this tutorial we will created a simple TODO app using Plumier, SQL and ReactJS. There will be 3 main part on this tutorial:
 
 1. Create core project that will contains shareable domain that can be used by UI and Server
-2. Create simple restful service using Plumier for TODO app. Uses [knex](https://knexjs.org/) for data access that can target many databases. And use schema migration to proper version control the database schema. Add validation to the domain
+2. Create simple restful service using Plumier for TODO app. Uses [knex](https://knexjs.org/) for data access that can target many databases. Use schema migration to proper version control the database schema. Add validation to the domain to prevent user input bad data to the server.
 3. Create simple UI for TODO app which calls the restful service provided by Plumier. For simplicity and future support we use the new react hook feature.
 
 # Project Description
@@ -9,7 +9,7 @@ We will create a simple TODO App so someone with basic understanding of web prog
 
 TODO App has one textbox input to submit the todo. Submitting todo done by pressing enter. Todo text should not longer than 64 characters.
 
-Todo can be mark as completed by clicking checkbox at the left. Completed todo will be stroke through.
+Todo can be mark as completed by clicking checkbox at the left. Completed todo will be stroked through.
 
 Todo can be deleted using delete hyperlink on the right (only visible when hover the todo item). Deleted todo will not visible on the list.
 
@@ -24,7 +24,7 @@ To be able to successfully create the app you need to install software below:
 * [NodeJS](https://nodejs.org/en/download/) version 10+ (required)
 * [VSCode](https://code.visualstudio.com/download) (recommended)
 * [Yarn](https://yarnpkg.com/lang/en/docs/install) (required)
-* [httpie](https://httpie.org/#installation) is a command line http client that will be used to test restful service.
+* [httpie](https://httpie.org/#installation) (recommended)
 
 # Project Setup
 We will use [Plumier SQL React Basic Starter](https://github.com/ktutnik/plumier-sql-react-starter) for easier setup the project. It already setups:
@@ -54,6 +54,9 @@ $ yarn start
 Basic react app will be launch in the browser with url `http://localhost:3000`. Server side also running in different port `http://localhost:8000` which will provided restful service, that we will program later. 
 
 To connect the react app with the server side, the project already setup the `proxy` to the server side on the UI  `package.json`
+
+# Project Structure
+
 
 # Add Domain Object
 Domain object is representation of business entity in our code base. You can think the Domain is a set of data that will be saved to database to represent the Todo object.
@@ -450,4 +453,27 @@ If you don't like the validation message returned, you can specify it your self 
 ```typescript
 @val.length({max: 64, message: "Provided string is longer than 64 characters" })
 ```
+
+# Debugging Restful Service
+Project starter already provided with VSCode launch configuration for convenient. On this section we will try to debug our Restful service even it work fine.
+
+Make sure the project started, go to VSCode debug workbench and select Debug Server from the dropdown, then click the green play button like picture below
+
+![debug](images/01-debug-workbench.png)
+
+Navigate to `todo-controller.ts` file and place break point inside `all` and `save` method, by clicking on the space area to the left of the source line number, like picture below
+
+![debug](images/01-break-point.png)
+
+Open VSCode integrated terminal and add new terminal, then execute code below:
+
+```bash
+$ http :8000/api/todo
+```
+
+Code above will request a GET http handled by `all` method, watch the process will be stopped on the break point like picture below
+
+![debug](images/01-process-stopped.png)
+
+Try experimenting with step over, step in and step out command on the debug toolbar. 
 
