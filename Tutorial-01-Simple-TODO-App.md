@@ -5,8 +5,6 @@ In this tutorial we will created a simple TODO app using Plumier, SQL and ReactJ
 3. Create simple UI for TODO app which calls the restful service provided by Plumier. For simplicity and future support we use the new react hook feature.
 
 # Project Description
-We will create a simple TODO App so someone with basic understanding of web programming can follow this tutorial.
-
 TODO App has one textbox input to submit the todo. Submitting todo done by pressing enter. Todo text should not longer than 64 characters.
 
 Todo can be mark as completed by clicking checkbox at the left. Completed todo will be stroked through.
@@ -22,8 +20,8 @@ You can download the complete source code of the project [here](https://github.c
 # Prerequisite
 To be able to successfully create the app you need to install software below:
 * [NodeJS](https://nodejs.org/en/download/) version 10+ (required)
-* [VSCode](https://code.visualstudio.com/download) (recommended)
 * [Yarn](https://yarnpkg.com/lang/en/docs/install) (required)
+* [VSCode](https://code.visualstudio.com/download) (recommended)
 * [httpie](https://httpie.org/#installation) (recommended)
 
 # Project Setup
@@ -55,8 +53,6 @@ Basic react app will be launch in the browser with url `http://localhost:3000`. 
 
 To connect the react app with the server side, the project already setup the `proxy` to the server side on the UI  `package.json`
 
-# Project Structure
-
 
 # Add Domain Object
 Domain object is representation of business entity in our code base. You can think the Domain is a set of data that will be saved to database to represent the Todo object.
@@ -72,7 +68,7 @@ Todo {
 }
 ```
 
-We can add more general domain member that is database related such as id, timestamp, delete flag etc. All those members already provided by the project starter in the `DomainBase` class inside `packages/core/src/domain.ts` directory. So we only need to extends that domain in our new Todo domain. 
+We can add more general domain members (properties) that is database related such as id, timestamp, delete flag etc. All those members already provided by the project starter in the `DomainBase` class inside `packages/core/src/domain.ts` directory. So we only need to extends that domain in our new Todo domain. 
 
 
 Open the `packages/core/src/domain.ts` file and put code below at the bottom of the file
@@ -88,44 +84,19 @@ export class Todo extends DomainBase {
 }
 ```
 
-Above is our Todo domain, its contains 2 parameter properties. The other properties such as id, timestamp and deleted flag provided by `DomainBase` class.
+Above is our Todo domain, its contains 2 parameter properties and extends `DomainBase` to get other properties such as id, timestamp and deleted flag.
 
-> If you come from Java or .Net world, you might wonder why use Class for a data contract instead of interface.
+`@domain()` decorator on our domain class is required when using parameter properties. Its inform Plumier to treat all domain parameter as properties after transpile.
+
+> If you come from Java or .Net world, you might wonder why would use Class for a data contract instead of interface.
 > 
 > The fact is in TypeScript interface will be erased after transpile, its impossible for Plumier to get metadata information such as domain name, property name, property data type etc, which will be used for further process such as validation, type conversion, parameter binding etc.
 
-### Properties vs Parameter Properties
 On above todo domain, we used parameter properties. Parameter properties is a constructor parameter that has public modifier which automatically treated as property. 
-Using parameter properties is best practice when we enable `strict:true` in the `tsconfig.file`. Because non optional property can't be set null.
-`@domain()` decorator on our domain class is required when we define properties using parameter properties. Its inform Plumier to treat all domain parameter as properties.
 
-If you prefer to use regular properties, you need to at least decorate each properties using a decorator, you can use noop decorator (decorator that does nothing) like below:
+Using parameter properties is best practice when `strict:true` enabled in the `tsconfig.file`. Because non optional property can't be set null.
 
-```typescript
-import {decorate} from "tinspector"
-import {val} from "@plumjs/core"
-
-@domain()
-export class Todo extends DomainBase {
-    @decorate({})
-    public title: string, 
-    @val.optional() 
-    public completed?: boolean
-
-    constructor(title:string){
-        this.title = title;
-    }
-}
-```
-
-`@decorate({})` decorator is a noop decorator, its only decorate properties to give Plumier the meta data information, because after transpile properties will be erased.
-
-Keep in mind that we still need to define a constructor to provide default value of the properties.
-
-### Optional Validation
-Plumier treat all domain properties as required, if we post empty value on specific property, Plumier will return http status code 422 with validation error information. To skip checking property as `required` we can add `@val.optional()` decorator on the appropriate property.
-
-The `completed` property will get its own default value on the SQL table that we will define later on the schema migration. So we skip checking validation by adding `@val.optional()` decorator.
+The `completed` property will get its own default value on the SQL table that we will define later on the schema migration. So we skip checking validation by adding `@val.optional()` decorator (by default all properties is required).
 
 # Schema Migration
 Schema migration is good solution to version control our database schema, it is part of continuous delivery which provide automatic schema modification (and rollback) during deployment.
@@ -142,7 +113,7 @@ export async function up(knex: Knex): Promise<any> {
     return knex.schema
         .createTable("Todo", t => {
             baseTable(t, knex)
-            t.string("title", 256)
+            t.string("title", 64)
             t.boolean("completed").defaultTo(false)
         })
 };
@@ -153,11 +124,17 @@ export async function down(knex: Knex): Promise<any> {
 };
 ```
 
-Remember that we add `@val.optional()` decorator on our `completed` properties of Todo domain, here we defined default value to `false` on each record created.
+Code above showing that we setup code to add new table on `up` function. And we remove the table on `down` function. `up` function will be called when we migrate the schema, `down` function will be called when we rollback the migration.
 
-We also call `baseTable()` function which is provided by the project starter to setup columns of the `DomainBase` class.
+We call `baseTable()` function which is provided by the project starter to setup columns of the `DomainBase` class.
+
+`title` column is of type string (varchar) with data length 64 bytes. `completed` is type of boolean (bit) is an optional column which by default will have `false` value. 
 
 ### Execute Migration
+knex can target many database, they are: Postgres, MSSQL, MySQL, MariaDB, SQLite3, Oracle, and Amazon Redshift. But on this example we will use MySQL.
+
+Project starter already installed `mysql2` driver, so we don't need to install it manually.
+
 Create an empty MySQL database named `Todo` using PHP My Admin or other MySQL client.
 
 Modify database uri in server config file in `packages/server/config.yaml` like below:
@@ -180,7 +157,7 @@ Enter below command on the VSCode integrated terminal to execute the migration:
 $ yarn workspace server migrate:latest
 ```
 
-Check using MySQL client app (PHP My Admin or other) if our `Todo` table created properly with some column setup. If you using terminal client the table schema will be like below:
+Check using MySQL client app (PHP My Admin or other) if our `Todo` table created properly with some columns. If you using terminal client the table schema will be like below:
 
 ![schema](images/01-table-schema.png)
 
@@ -191,7 +168,7 @@ To serve a restful service we need to create controller to handle requested reso
 /<directories>/<controller name>/action/<parameters>
 ```
 
-First Plumier will look into directories as the root route. Next it will traverse through all `.ts` or `.js` files and look into classes which named end with `Controller` (in case sensitive). Next it will traverse through all method contains by controller. 
+First Plumier will look into directories as the root route. Next it will traverse through all `.ts` or `.js` files and look for classes which named end with `Controller` (case insensitive), other class that hasn't end with `Controller` will be skipped from route generation. Next it will traverse through all method contained by controller and generate routes. 
 
 Plumier has `@route` decorator to override the route http method (GET, POST, PUT, DELETE). 
 
@@ -200,17 +177,17 @@ Complex route can be generated using above logic, refer to [route generation che
 # Routes
 Now we ready to program the restful service. To follow restful best practice we will created several routes to serve the resource request.
 
-| Route         | Method | Description       |
-| ------------- | ------ | ----------------- |
-| /api/todo     | GET    | Get all todo      |
-| /api/todo/:id | GET    | Get todo by id    |
-| /api/todo     | POST   | Add todo          |
-| /api/todo/:id | PUT    | Modify todo by id |
-| /api/todo/:id | DELETE | Delete todo by id |
+| Route         | Http Method | Description       |
+| ------------- | ----------- | ----------------- |
+| /api/todo     | GET         | Get all todo      |
+| /api/todo/:id | GET         | Get todo by id    |
+| /api/todo     | POST        | Add todo          |
+| /api/todo/:id | PUT         | Modify todo by id |
+| /api/todo/:id | DELETE      | Delete todo by id |
 
-All above route resources will be handled by one controller named `TodoController`. Notice the name end by `Controller`. We will put this controller insde `api` directory so Plumier will generate `/api/todo` route properly.
+All above routes will be handled by one controller named `TodoController`. Notice the name end by `Controller`. We will put this controller inside `api` directory so Plumier will generate `/api/todo` route automatically for us.
 
-Navigate to `packages/server/src/controller` add `api` directory. Add `todo-controller.ts` folder inside `api` directory and type code below:
+Navigate to `packages/server/src/controller` add `api` directory. Add `todo-controller.ts` file inside `api` directory and type code below:
 
 ```typescript
 import { route } from "@plumjs/core"
@@ -249,7 +226,7 @@ export class TodoController {
 }
 ```
 
-Save the file and watch  VSCode integrated terminal will print messages showing some routes generated
+Save the file, if you already started the project you will see VSCode integrated terminal will print messages showing some routes generated like below
 
 ```
 Route Analysis Report
@@ -262,13 +239,17 @@ Route Analysis Report
 ```
 
 ### Code Explanation
-The controller code above enough to serve all required routes. Let take a closer look at the code, we will examine the code part by part.
+`TodoController` above enough to serve all required routes. Let take a closer look at the code, we will examine the code part by part.
 
 ```typescript 
 private readonly repo = new Repository<Todo>("Todo")
 ```
 
 Above code create a readonly property with instance of generic repository with some common CRUD functionalities which will interact with the database. `Todo` string passed in the constructor is the name of the table.
+
+If you curious about the implementation of the generic repository you can check into the `packages/server/src/repostiory/generic-repository.ts` file. The code is quite straight forward and easy to understand. It uses knex query builder to do CRUD.
+
+---
 
 ```typescript
 @route.get("")
@@ -279,16 +260,19 @@ all(@val.optional() offset = 0, @val.optional() limit = 50) {
 
 Above code will generate route `GET /api/todo?ofset=<number>&limit=<number>` offset and limit is optional.
 
-`@route.get("")` means the `all` method should generated into `GET` route but the method name should be skipped, thus make Plumier only generate `/<directories>/<controller name>` without method name.
+`@route.get("")` means that `all` method should generated into `GET` route but method name should be skipped, thus make Plumier only generate `/<directories>/<controller name>` without method name.
 
-Try experimenting with the route decorator, lets remove the double quote become `@route.get()` and save the file. Notice in the VSCode integrated terminal the generated route will become `GET /api/todo/all`. Without double quote means the decorator will only override the http method without skipping the method name. Refer to [route generation cheat sheet](route-generation-cheat-sheet) for more information.
+Try experimenting with the route decorator. Remove the double quote become `@route.get()` and save the file. Notice in the VSCode integrated terminal the generated route will become `GET /api/todo/all` (method name `all` included in the route). 
+
+Without double quote means the decorator will only override the http method without skipping the method name. Refer to [route generation cheat sheet](route-generation-cheat-sheet) for more information.
 
 `offset` and `limit` parameter will automatically bound with the query string. For example if you provided `/api/todo?offset=50&limit=50` then the `limit` parameter will populated with 50 and `offset` parameter will populated with 50.
 
 Both parameter is optional and provided with default value. So if we provided `/api/todo?offset=50` the `offset` parameter will got 50 and the `limit` parameter will populated with its default value 50.
 
-`all` method than call generic repository `find` method and passed `{ deleted: false}`. Its mean we only take all records that has `deleted` column `false`.
+`all` method call generic repository `find` method and passed `{ deleted: false}`. Its mean we only take all records that has `deleted` column `false`.
 
+---
 
 ```typescript
 @route.get(":id")
@@ -297,11 +281,13 @@ get(id: number) {
 }
 ```
 
-Above code will generate route `GET /api/todo/:id`. `@route.get(":id")` is a relative route (route that is not started with `/`) so it will replace the method name `get` with `/:id`.
+Above code will generate route `GET /api/todo/:id`. `@route.get(":id")` is a relative route (route that is not started with `/`) so it will replace the method name with `/:id`.
 
 The generated route `/api/todo/:id` will bound the `:id` parameter with the `id` parameter of the `get` method. Means if we provided `/api/todo/10` the `id` parameter will populated with 10.
 
-The `get` method then call `findById` method of the generic repository, it will return single todo records based on provided id. In our current todo app this method will not be used, but we still provided it for future requirement.
+The `get` method call `findById` method of generic repository, it will return single todo records based on provided id. In our current todo app this method will not be used, but we still provided it for future requirement.
+
+---
 
 ```typescript
 @route.post("")
@@ -310,9 +296,13 @@ save(data: Todo) {
 }
 ```
 
-New things on the above code is the parameter binding, its called [model binding](https://github.com/ktutnik/plumier/wiki/parameter-binding#model-binding). The `data` parameter will automatically bound with the POST Body. It received JSON or URL Encoded value.
+Above code is used to add new todo using POST request. New things on above code vs previous methods is the parameter binding, its called [model binding](https://github.com/ktutnik/plumier/wiki/parameter-binding#model-binding). The `data` parameter will automatically bound with the POST Body.
 
-The POST body will automatically converted into `Todo` domain class, all its properties will populated / converted into appropriate data type based on property type. We will get deeper explanation on testing  restful service on the next section.
+Plumier received POST body of type JSON or Url Encoded, It will automatically converted into `Todo` domain, all its properties will populated / converted into appropriate data type based on property type. 
+
+We will get deeper explanation when testing restful service on the next section.
+
+---
 
 ```typescript
 @route.put(":id")
@@ -321,12 +311,14 @@ update(id: number, @val.partial(Todo) data: Partial<Todo>) {
 }
 ```
 
-New things on the code above is the `@val.partial(Todo)` decorator. The decorator means it tells Plumier validator to make all the properties of `Todo` class is optional. 
+Above code used to modify todo by specified ID. New things on the code above is the `@val.partial(Todo)` decorator. The decorator means it tells Plumier validator to make all the properties of `Todo` class is optional. So it will be able to set any of the property without getting required error.
 
-The `delete` has no special differ than previous method so we will not discussed them. 
+---
+
+The `delete` has no special differ than previous method so we will not discussed it here. 
 
 # Testing Restful Service
-We will use [httpie](https://httpie.org) to test our new created restful api. httpie is a multi platform command line http client seems like curl but simpler. Go grab and install it based on your operating system.
+We are now ready to test our restful service. We will use [httpie](https://httpie.org) to test our new created restful api. httpie is a multi platform command line http client seems like curl but simpler. Go grab and install it based on your operating system.
 
 ### Adding todos
 We will start testing adding some todo to database by calling `POST /api/todo` and provided some post body.
@@ -335,13 +327,19 @@ Make sure the project started by execute `$ yarn start` command on the VSCode in
 
 Next, still in the VSCode integrated terminal add new terminal by clicking big plus icon on the top right. 
 
-Like we mention before, restful service already hosted at `http://localhost:8000` so we can test using that url. Execute code below on the VSCode integrated terminal:
+![add terminal](images/01-add-new-terminal.png)
+
+Like we mention before, restful service already hosted at `http://localhost:8000` so we test our restful service using that url. 
+
+Execute code below on the VSCode integrated terminal:
 
 ```bash
 $ http :8000/api/todo title="Buy 5 milks"
 ```
 
-Above code will send a POST method with specific post body. httpie understands we issue a POST method without specifying them. It look for the `title="Buy 5 milks"` which assignment sign which mean its a POST body. We also don't specify `http://localhost` because by providing `:8000` httpie will understand that it `http://localhost:8000`
+Above code will send a POST method with specific post body. POST command is optional in httpie as long as we provided data which used assignment sign. From above code it look for the `title="Buy 5 milks"` which uses assignment sign which mean its a POST body. 
+
+`http://localhost` is also optional, we only need to define the por `:8000` httpie will understand that it `http://localhost:8000`
 
 Add more data to the restful api, try also experiment with the `complete` property like below:
 
@@ -349,7 +347,7 @@ Add more data to the restful api, try also experiment with the `complete` proper
 $ http :8000/api/todo title="Buy 5 milks" completed="TRUE"
 ```
 
-Above code will create todo that already completed. `TRUE` value will automatically converted into boolean like we specified on our `Todo` domain
+Above code will create todo that already completed. `TRUE` value will automatically converted into boolean like we specified on our `Todo` domain. Other value convertible to boolean are: `"ON", "OFF", "YES", "NO", "TRUE", "FALSE", 1, 0` case insensitive 
 
 ### Testing Validation 
 We didn't specify any validation explicitly, but Plumier already done some basic validation implicitly. 
@@ -414,7 +412,7 @@ $ http PUT :8000/api/todo/<id> completed="TRUE"
 Above code will executed successfully even we only provided `complete` property. Plumier will not complain about the missing `title` because we already provided `@val.partial(Todo)` decorator on the appropriate parameter, its mean all properties of `Todo` domain is optional.
 
 # Adding More Validation
-Our restful api already work perfect like expected, except one thing. We already specified on our schema migration the length of `title` column is 64. So far posting `title` with string longer than 64 will cause internal server error 500.
+Our restful api already work like expected, except one thing, we specified the length of `title` column in the schema migration is 64 bytes. So submitting `title` with string longer than 64 characters will cause internal server error 500.
 
 To fix that we need to add length validation on our domain like below:
 
@@ -476,4 +474,148 @@ Code above will request a GET http handled by `all` method, watch the process wi
 ![debug](images/01-process-stopped.png)
 
 Try experimenting with step over, step in and step out command on the debug toolbar. 
+
+Try execute command below to make process goes to `save` method
+
+```bash
+$ http :8000/api/todo title="Buy 4K TV"
+```
+
+Process will stop inside `save` method properly.
+
+Click red stop button to disconnect debugger. Keep in mind that disconnecting debugger will keep the process running, you can connect/disconnect debugger many time as you like.
+
+# Program UI
+UI project `packages/ui` created using [crate-react-app](https://github.com/facebook/create-react-app). It already setup with required packages. 
+
+This project will be created as simple as possible and we will use react hooks for simplicity.
+
+Currently react hooks not officially available yet, we need to use `@next` version (`16.8.0-alpha.1`) of react to be able to use hooks.
+
+Starter project already provided the latest version of `react` and `react-dom` package (`16.7.0`) so we need to update it.
+
+From VSCode integrated terminal execute command below:
+
+```bash
+$ yarn workspace ui add react@next react-dom@next
+```
+
+Next version of react and react-dom will be added to `package.json`.
+
+### Program tsx and css part 
+Take a look back to the [Project Description](#project-description), our TODO app contains 1 textbox input and one table. 
+
+Open `packages/ui/src/App.tsx` file and write code below:
+
+```jsx
+import "./App.css"
+
+import React from "react"
+
+function App() {
+  return (
+    <div className="container">
+      <table>
+        <thead>
+          <tr>
+            <td colSpan={3}>
+              <input type="text" className="add-todo" placeholder="Something to do? type here..." />
+            </td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr key="1">
+            <td className="check">
+              <input type="checkbox" />
+            </td>
+            <td>Lorem ipsum dolor sit amet</td>
+            <td className="delete">
+              <a href="javascript:void(0)">Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Above code is mark up of our TODO App, its simply created using html table. Text box input placed in side table head, table body will contain the list of todos.
+
+### Styling
+Go back to the browser and check if our modification affected. For a moment our UI look messy, we will add style to position the table at the center.
+
+Open `App.css` erase all of its content because we don't need them anymore. 
+
+Write code below to move the container of the table into the center of the area.
+
+```css
+.container {
+  width: 800px;
+  margin: 40px auto;
+}
+
+@media(max-width: 800px){
+  .container {
+    width: auto;
+  }
+}
+```
+
+Above code will make table container stay at the center of the area with widh 800 pixel. We also added media query for screen size lower than 800 pixel the container will fit the width of the browser area.
+
+Next we will style the table, put code below at the bottom of `App.css`
+
+```css
+table {
+  width: 100%;
+}
+/* row line */
+td {
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+}
+/* checkbox column size */
+td.check {
+  width: 10px;
+}
+/* delete column size */
+td.delete {
+  width: 50px;
+}
+/* by default delete hyperlink is not visible */
+td.delete a {
+  display: none;
+}
+/* delete hyperlink only visible when hover the row */
+tr:hover td.delete a {
+  display: inline;
+}
+```
+
+Code above is quite simple and straight forward with appropriate comment on each selector.
+
+Next we will style the text input, write code below at the bottom of `App.css`
+
+```css
+input[type=text] {
+  font-size: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  border: none;
+}
+input[type=text]:focus {
+  outline: none;
+}
+```
+
+Above code will remove textbox border, and also make its width fill the table header width.
+
+Go back to the browser and now our TODO app look better.
+
+![after styling](images/01-after-styling.png)
+
+### Program UI Logic
 
