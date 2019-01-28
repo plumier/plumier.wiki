@@ -640,16 +640,15 @@ We now ready to add some logic to our UI, Starter project added `axios` on the `
 Project starter also added `proxy` to the restful service `http://localhost:8000` so we can access restful service using relative url from UI.
 
 ### Import Domain 
-Seems like our server project, we also use `Todo` domain in our UI. 
+The same as our server project, we also use `Todo` domain in our UI. 
 
 ```typescript
 import { Todo } from "core"
 ```
 
 By using shared domain between UI and Server we provided reusability which has some benefit:
-* Less code to write
-* One location when adding/removing domain property.
-* Modify domain (remove/add property) will affect UI/Server during compile time.
+* DRY: Less code to write, less redundant code
+* Modular: One location when adding/removing domain property.
 
 ### Loading Todos
 Next we add logic to load todos in our UI, previously we already test our restful service using httpie.
