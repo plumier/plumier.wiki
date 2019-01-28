@@ -23,6 +23,7 @@ To be able to successfully create the app you need to install software below:
 * [Yarn](https://yarnpkg.com/lang/en/docs/install) (required)
 * [VSCode](https://code.visualstudio.com/download) (recommended)
 * [httpie](https://httpie.org/#installation) (recommended)
+* [Debugger For Chrome](https://marketplace.visualstudio.com/items?itemName=msjsdiag.debugger-for-chrome) VSCode extension
 
 # Project Setup
 We will use [Plumier SQL React Basic Starter](https://github.com/ktutnik/plumier-sql-react-starter) for easier setup the project. It already setups:
@@ -50,9 +51,6 @@ $ yarn start
 ```
 
 Basic react app will be launch in the browser with url `http://localhost:3000`. Server side also running in different port `http://localhost:8000` which will provided restful service, that we will program later. 
-
-To connect the react app with the server side, the project already setup the `proxy` to the server side on the UI  `package.json`
-
 
 # Add Domain Object
 Domain object is representation of business entity in our code base. You can think the Domain is a set of data that will be saved to database to represent the Todo object.
@@ -97,6 +95,8 @@ On above todo domain, we used parameter properties. Parameter properties is a co
 Using parameter properties is best practice when `strict:true` enabled in the `tsconfig.file`. Because non optional property can't be set null.
 
 The `completed` property will get its own default value on the SQL table that we will define later on the schema migration. So we skip checking validation by adding `@val.optional()` decorator (by default all properties is required).
+
+
 
 # Schema Migration
 Schema migration is good solution to version control our database schema, it is part of continuous delivery which provide automatic schema modification (and rollback) during deployment.
@@ -238,8 +238,23 @@ Route Analysis Report
 [1] 6. HomeController.index()            -> GET    /
 ```
 
-### Code Explanation
+# Code Explanation
 `TodoController` above enough to serve all required routes. Let take a closer look at the code, we will examine the code part by part.
+
+### Import Domain from Core
+The most important part on above code is we import our domain from the `core` project.
+
+```typescript
+import { Todo } from "core"
+```
+
+`Todo` domain decorated with some decorators. We use it in the `save` and `modify` method. Internally it will provided metadata information for [validation](validation), data [type conversion](converters) and [parameter binding](parameter-binding). So we don't need extra programming to do that.
+
+It provided data contract so VSCode can provided proper autocomplete and add type safety to prevent mistype of Todo property. We don't see these benefit in server side yet, We will se more on the UI side.
+
+Yarn will add symlink of our Core project to the root `node_modules` so we use package import `"core"` instead of using relative import `"../../../core/src"`. But keep in mind using Yarn workspace is not for import shortener. But separate and isolate code into some packages. 
+
+### Use Generic Repository
 
 ```typescript 
 private readonly repo = new Repository<Todo>("Todo")
@@ -249,7 +264,7 @@ Above code create a readonly property with instance of generic repository with s
 
 If you curious about the implementation of the generic repository you can check into the `packages/server/src/repostiory/generic-repository.ts` file. The code is quite straight forward and easy to understand. It uses knex query builder to do CRUD.
 
----
+### Get All Todos
 
 ```typescript
 @route.get("")
@@ -272,7 +287,7 @@ Both parameter is optional and provided with default value. So if we provided `/
 
 `all` method call generic repository `find` method and passed `{ deleted: false}`. Its mean we only take all records that has `deleted` column `false`.
 
----
+### Get Todos by ID
 
 ```typescript
 @route.get(":id")
@@ -287,7 +302,7 @@ The generated route `/api/todo/:id` will bound the `:id` parameter with the `id`
 
 The `get` method call `findById` method of generic repository, it will return single todo records based on provided id. In our current todo app this method will not be used, but we still provided it for future requirement.
 
----
+### Add New Todos
 
 ```typescript
 @route.post("")
@@ -302,7 +317,7 @@ Plumier received POST body of type JSON or Url Encoded, It will automatically co
 
 We will get deeper explanation when testing restful service on the next section.
 
----
+### Modify Todo by ID
 
 ```typescript
 @route.put(":id")
@@ -313,7 +328,7 @@ update(id: number, @val.partial(Todo) data: Partial<Todo>) {
 
 Above code used to modify todo by specified ID. New things on the code above is the `@val.partial(Todo)` decorator. The decorator means it tells Plumier validator to make all the properties of `Todo` class is optional. So it will be able to set any of the property without getting required error.
 
----
+### Delete Todo by ID
 
 The `delete` has no special differ than previous method so we will not discussed it here. 
 
@@ -502,7 +517,9 @@ $ yarn workspace ui add react@next react-dom@next
 
 Next version of react and react-dom will be added to `package.json`.
 
-### Program tsx and css part 
+The full code for the UI can be found [here](https://github.com/ktutnik/plumier-sql-react-starter/blob/tutorial-01-simple-todo/packages/ui/src/App.tsx)
+
+### Program tsx 
 Take a look back to the [Project Description](#project-description), our TODO app contains 1 textbox input and one table. 
 
 Open `packages/ui/src/App.tsx` file and write code below:
@@ -617,5 +634,194 @@ Go back to the browser and now our TODO app look better.
 
 ![after styling](images/01-after-styling.png)
 
-### Program UI Logic
+# Program UI Logic
+We now ready to add some logic to our UI, Starter project added `axios` on the `package.json` to access our restful service at `http://localhost:8000`.
 
+Project starter also added `proxy` to the restful service `http://localhost:8000` so we can access restful service using relative url from UI.
+
+### Import Domain 
+Seems like our server project, we also use `Todo` domain in our UI. 
+
+```typescript
+import { Todo } from "core"
+```
+
+By using shared domain between UI and Server we provided reusability which has some benefit:
+* Less code to write
+* One location when adding/removing domain property.
+* Modify domain (remove/add property) will affect UI/Server during compile time.
+
+### Loading Todos
+Next we add logic to load todos in our UI, previously we already test our restful service using httpie.
+
+Go to `App.tsx` file and add code below inside `App` function.
+
+```typescript
+const [todoList, setTodoList] = useState<Todo[]>([])
+
+const refresh = () => {
+  axios.get<Todo[]>("/api/todo")
+    .then(x => {
+      if (x.status === 200) {
+        setTodoList(x.data)
+      }
+    })
+    .catch(x => console.error(x))
+}
+
+useEffect(() => {
+   refresh()
+}, [])
+```
+
+Above code will load todo from `/api/todo` and pouplate the `todoList` state. Notice that we used relative url instead of absolute url `http://localhost:8000/api/todo`. 
+
+`useState` provided generic function to specify the type of the state. Above code we use `useState<Todo[]>([])` it means we specify that the type of `todoList` is array of `Todo`. and `setTodoList` only receive of type array of `Todo`. 
+
+Next we need to modify the table body, create table rows using `todoList` state.
+
+```jsx
+<tbody>
+  {
+    todoList.map(x => <tr key={x.id}>
+      <td className="check">
+        <input checked={x.completed} type="checkbox" />
+      </td>
+      <td >{x.title}</td>
+      <td className="delete">
+        <a href="javascript:void(0)">Delete</a>
+      </td>
+    </tr>)
+  }
+</tbody>
+```
+
+Above code showing that we loop through table row `tr` and bind `Todo` property to appropriate element.
+
+Notice that because we specified `todoList` data type previously, VSCode can provide proper autocomplete (intellisense) on the todo list item like picture below:
+
+![intellisense](images/01-intellisense.png)
+
+If we mistyped the `Todo` property, VSCode will spot the issue immediately like picture below
+
+![mistype](images/01-mistype-title.png)
+
+### Program Rendering Completed Todos
+From project description, completed todo should rendered with strike through text decoration, we need to add some class to the appropriate table row so we can style completed todos using css.
+
+```jsx
+<tbody>
+  {
+    todoList.map(x => <tr key={x.id}>
+      <td className="check">
+        <input checked={x.completed} type="checkbox" />
+      </td>
+      <td className={x.completed ? "completed" : ""}>{x.title}</td>
+      <td className="delete">
+        <a href="javascript:void(0)">Delete</a>
+      </td>
+    </tr>)
+  }
+</tbody>
+```
+
+Above code showing we add condition to the table row using trinary `className={x.completed ? "completed" : ""}`. So when the appropriate todos is completed the appropriate table row will has `complete` class.
+
+Now we can add styling on the `App.css` file for above logic
+
+```css
+td.completed {
+  text-decoration: line-through;
+  color: rgba(0, 0, 0, 0.5)
+}
+```
+
+### Program Add Todo 
+Next we add logic to save (add) todos by submit POST request to `/api/todo`. We will use controlled component by adding `onChange` event and bind value with state. 
+
+Before modify the text input markup, we need to add one more state to store the text input value. And create event handler when enter key pressed.
+
+```typescript
+const [title, setTitle] = useState("")
+
+const saveTodo = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (e.key === "Enter") {
+    axios.post("/api/todo", { title })
+      .then(x => {
+        refresh()
+        setTitle("")
+      })
+      .catch(x => console.error(x))
+  }
+}
+```
+
+Modify the text input markup like below
+
+```typescript
+<input type="text" className="add-todo" 
+    placeholder="Something to do? type here..."
+    onChange={x => setTitle(x.currentTarget.value)}
+    value={title} 
+    onKeyUp={saveTodo}/>
+```
+
+For a moment all request error will be printed to the console, we will add more informative error message (validation error, conversion error etc) on the next tutorial.
+
+### Program Delete Todo
+Next we add logic to delete todo, we will add click handler on the delete hyperlink and send delete request to `/api/todo`.
+
+Before program the delete logic we need to attach the current id to each delete hyperlink.
+
+```jsx
+<a data-id={x.id} href="javascript:void(0)" onClick={deleteTodo}>Delete</a>
+```
+
+We add `data-id` attribute to the delete hyperlink so we can identify which todo should be deleted from inside the click handler.
+
+```typescript
+const deleteTodo = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const id = e.currentTarget.dataset.id
+  if (!confirm("Are you sure?")) return
+  axios.delete(`/api/todo/${id}`)
+    .then(() => refresh())
+    .catch(x => console.error(x))
+}
+```
+
+Code above showing that we used `e.currentTarget.dataset.id` to get the `data-id` of clicked hyperlink.
+
+### Program Completed Todo
+Previously we already program the logic of how to render the completed todo. Next we will program change the complete state by clicking checkbox. The trick will be the same as delete todo by using `data-id`.
+
+```jsx
+<input checked={x.completed} onChange={checkTodo} data-id={x.id} type="checkbox" />
+```
+
+The logic of `checkTodo` is like below
+
+```typescript
+const checkTodo = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const id = e.currentTarget.dataset.id
+  axios.put(`/api/todo/${id}`, { completed: e.currentTarget.checked })
+    .then(() => refresh())
+    .catch(x => console.error(x))
+}
+```
+
+Clicking each checkbox will send PUT request to `/api/todo/<id>` then the todo list state will be refreshed to get the new update.
+
+# Debugging UI
+Before we start debugging UI, we need to install [Debugger for Chrome](https://marketplace.visualstudio.com/items?itemName=msjsdiag.debugger-for-chrome) VSCode extension. 
+
+![debugger](images/01-install-chrome-debugger.png)
+
+### Start Debugging
+Make sure the application already started, then from the debugger workbench select Debug UI and click the green play button.
+
+Put break point anywhere you like on the `App.tsx` file, for example put break point inside `deleteTodo`.
+
+Go to the browser and delete a todo, watch process will stop inside `deleteTodo` handler.
+
+# Next Tutorial
+Next tutorial we will cover more advanced scenario such as: Middleware, Authorization, Social Login etc. 
