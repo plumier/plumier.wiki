@@ -354,7 +354,7 @@ $ http :8000/api/todo title="Buy 5 milks"
 
 Above code will send a POST method with specific post body. POST command is optional in httpie as long as we provided data which used assignment sign. From above code it look for the `title="Buy 5 milks"` which uses assignment sign which mean its a POST body. 
 
-`http://localhost` is also optional, we only need to define the por `:8000` httpie will understand that it `http://localhost:8000`
+`http://localhost` is also optional, we only need to define the port `:8000` httpie will understand that it `http://localhost:8000`
 
 Add more data to the restful api, try also experiment with the `complete` property like below:
 
@@ -517,8 +517,6 @@ $ yarn workspace ui add react@next react-dom@next
 
 Next version of react and react-dom will be added to `package.json`.
 
-The full code for the UI can be found [here](https://github.com/ktutnik/plumier-sql-react-starter/blob/tutorial-01-simple-todo/packages/ui/src/App.tsx)
-
 ### Program tsx 
 Take a look back to the [Project Description](#project-description), our TODO app contains 1 textbox input and one table. 
 
@@ -672,6 +670,8 @@ useEffect(() => {
    refresh()
 }, [])
 ```
+
+Take a look at the [complete source](https://github.com/ktutnik/plumier-sql-react-starter/blob/tutorial-01-simple-todo/packages/ui/src/App.tsx) code of `App.tsx` if you confused where to put the snippet.
 
 Above code will load todo from `/api/todo` and pouplate the `todoList` state. Notice that we used relative url instead of absolute url `http://localhost:8000/api/todo`. 
 
