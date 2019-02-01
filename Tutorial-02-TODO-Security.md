@@ -40,9 +40,13 @@ add jsonwebtoken, bcrypt
 # User Controller
 ### Generate Controller Script
 ### Add Route Access By Role
+### Add Unique Validator
 
 # Auth Controller 
 ### Extends Generic Repository
 ### Create Controller
 Explain about "Name Binding" on `login` method because we don't need to add domain for trivial parameter
+
+# Testing Server
+
 
