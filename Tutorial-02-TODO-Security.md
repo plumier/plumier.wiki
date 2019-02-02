@@ -49,4 +49,7 @@ Explain about "Name Binding" on `login` method because we don't need to add doma
 
 # Testing Server
 
+# Securing Columns
+Explain possibility to hack data by setting `role` etc.
+
 
