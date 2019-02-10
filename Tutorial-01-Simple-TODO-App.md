@@ -190,11 +190,11 @@ All above routes will be handled by one controller named `TodoController`. Notic
 Navigate to `packages/server/src/controller` add `api` directory. Add `todo-controller.ts` file inside `api` directory and type code below:
 
 ```typescript
-import { route } from "@plumjs/core"
+import { route } from "@plumier/core"
 import { Todo } from "core"
 
 import { Repository } from "../../repository/generic-repository"
-import { val } from "@plumjs/plumier";
+import { val } from "plumier";
 
 export class TodoController {
     private readonly repo = new Repository<Todo>("Todo")

@@ -4,7 +4,7 @@ In this example we will create a production ready restful api with ability to sa
 $ mkdir plumier-pet-api
 $ cd plumier-pet-api
 $ npm init --yes
-$ npm install --save @plumjs/plumier
+$ npm install --save plumier
 $ npm install -g typescript
 $ tsc --init
 $ touch index.ts
@@ -32,8 +32,8 @@ Open the `plumier-pet-api` folder with Visual Studio Code, modify the `tsconfig.
 Point to `index.ts` and copy paste the content below:
 
 ```typescript
-import { collection, model, MongooseFacility } from "@plumjs/mongoose";
-import Plumier, { RestfulApiFacility, val, HttpStatusError, route } from "@plumjs/plumier";
+import { collection, model, MongooseFacility } from "@plumier/mongoose";
+import Plumier, { RestfulApiFacility, val, HttpStatusError, route } from "plumier";
 
 @collection()
 export class Pet {

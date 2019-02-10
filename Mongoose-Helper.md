@@ -1,7 +1,7 @@
 Generate [Mongoose](http://mongoosejs.com/) schema based on your domain model.
 
 ## Enable The Functionality
-MongoDB helper is optional in Plumier, it can be enabled by installing `@plumjs/mongoose` module and plug `MongooseFacility` into Plumier application.
+MongoDB helper is optional in Plumier, it can be enabled by installing `@plumier/mongoose` module and plug `MongooseFacility` into Plumier application.
 
 ```typescript
 const plum = new Plumier()
@@ -18,7 +18,7 @@ Your domain model and you MongoDB collection is not 1 : 1 relation, means not al
 Mark domain model with `@collection` decorator for auto generated schema.
 
 ```typescript
-import { collection } from "@plumjs/mongoose"
+import { collection } from "@plumier/mongoose"
 
 @collection()
 export class User {
@@ -37,10 +37,10 @@ export class User {
 You don't need to specify the ID because mongoose will automatically gives you the `_id` property (actually that make the domain model cleaner)
 
 ## Create Model
-`@plumjs/mongoose` provided `model` function to create Mongoose model
+`@plumier/mongoose` provided `model` function to create Mongoose model
 
 ```typescript
-import { model } from "@plumjs/mongoose"
+import { model } from "@plumier/mongoose"
 
 const UserModel = model(User)
 ```
@@ -160,12 +160,12 @@ Above code will only apply timestamp to domain named `Product` the rest will be 
 
 
 ## Unique Validation
-Mongoose helper provided `@val.unique()` that augmented (merged) with `@plumjs/validator` module. Means if you install `@plumjs/mongoose` `@val` decorator will automatically has `unique()` function.
+Mongoose helper provided `@val.unique()` that augmented (merged) with `@plumier/validator` module. Means if you install `@plumier/mongoose` `@val` decorator will automatically has `unique()` function.
 
 This function is not using the mongoose `unique` schema, but it automatically check to the database for uniqueness, so validation engine can execute the validation rule without touching controller.
 
 ```typescript
-import { val } from "@plumjs/plumier"
+import { val } from "plumier"
 
 @collection()
 export class User {

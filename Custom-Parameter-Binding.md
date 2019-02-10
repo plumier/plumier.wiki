@@ -5,7 +5,7 @@ Example below we will create parameter binder for ip address (instead of using `
 
 
 ```typescript
-import {bind} from "@plumjs/plumier"
+import {bind} from "plumier"
 
 export function ip(){
     return bind.custom(ctx => ctx.request.ip)

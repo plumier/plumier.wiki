@@ -6,7 +6,7 @@ Plumier file upload doesn't scan through all of incoming request instead it only
 By default file upload is not enabled, use `FileUploadFacility` to enable it.
 
 ```typescript
-import Plumier from "@plumjs/plumier"
+import Plumier from "plumier"
 import { join } from "path"
 
 const plum = new Plumier()

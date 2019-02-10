@@ -14,7 +14,7 @@ Custom validator can be created using `@val.custom` decorator, you can wrap the 
 For example we will create an age restriction validator which restrict only 18+ age allowed.
 
 ```typescript
-import { val } from "@plumjs/validator";
+import { val } from "@plumier/validator";
 
 export function is18plus(){
     return val.custom(async val => parseInt(val) < 18 : "Should greater than 18 years old" : undefined)
@@ -41,8 +41,8 @@ Validator decorator sometime need to be free from dependencies, for example if y
 Plumier provided separation between logic and decorator by providing `ID` of the validator logic inside configuration, example:
 
 ```typescript
-//@plumjs/validator can be used in UI and Server because it uses pure JS code
-import { val } from "@plumjs/validator";
+//@plumier/validator can be used in UI and Server because it uses pure JS code
+import { val } from "@plumier/validator";
 
 export function is18plus(){
     return val.custom("val:18+") //provided the ID (val:18+)
