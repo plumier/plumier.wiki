@@ -226,6 +226,10 @@ export class TodoController {
 }
 ```
 
+Above controller implementation look so naive, look like we trust all user input and directly save it to database without further processing. 
+
+Actually that is one of Plumier feature. Plumier done some default data sanitation before pass the user data input into controller parameter. By default it will done type conversion, validation and remove unwanted field, that defined on the domain. We will discuss about advance security feature on the next tutorial.
+
 Save the file, if you already started the project you will see VSCode integrated terminal will print messages showing some routes generated like below
 
 ```
