@@ -130,10 +130,20 @@ We call `baseTable()` function which is provided by the project starter to setup
 
 `title` column is of type string (varchar) with data length 64 bytes. `completed` is type of boolean (bit) is an optional column which by default will have `false` value. 
 
-### Execute Migration
+### Setup MySQL
 knex can target many database, they are: Postgres, MSSQL, MySQL, MariaDB, SQLite3, Oracle, and Amazon Redshift. But on this example we will use MySQL.
 
-Project starter already installed `mysql2` driver, so we don't need to install it manually.
+Project starter doesn't come with default database driver, we need to install driver manually. So here wi will install `mysql2` package
+
+Go to VSCode integrated terminal and enter command below
+
+```bash
+$ yarn workspace server add mysql2
+```
+
+Above code will install `mysql2` package only for `server` project and update the `packages/server/package.json` properly.
+
+Navigate to file `packages/server/knexfile.ts` and uncomment the `client` configuration into `mysql2`. 
 
 Create an empty MySQL database named `Todo` using PHP My Admin or other MySQL client.
 
@@ -149,6 +159,7 @@ Change appropriately on the `<user>` `<password>` and `<server>` example:
 dbUri: "mysql://root:123456@localhost/todo"
 ```
 
+### Execute Migration
 Starter project provided npm script to execute the migration, defined in `packages/server/package.json`
 
 Enter below command on the VSCode integrated terminal to execute the migration:
