@@ -147,7 +147,9 @@ Navigate to file `packages/server/knexfile.ts` and uncomment the `client` config
 
 Create an empty MySQL database named `Todo` using PHP My Admin or other MySQL client.
 
-Modify database uri in server config file in `packages/server/config.yaml` like below:
+Create new file `packages/server/config.yaml` to save server configuration. You can use other configuration like `dotenv` but yaml provided more advanced configuration.
+
+Add database uri in server config file in `packages/server/config.yaml` like below:
 
 ```yaml
 dbUri: "mysql://<user>:<password>@<server>/todo"
