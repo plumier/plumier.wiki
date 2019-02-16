@@ -48,6 +48,8 @@ Each projects is a regular JavaScript project with their own `package.json`
 * Server project is a Plumier project that will be serve the JSON API. By default it hosted in its own web server `http://localhost:8000`.
 * UI Project is a React app created using `create-react-app`. By default starter project comes with TypeScript version of React app, you can delete and generate your own version using `create-react-app` if you like.
 
+Benefit of using monorepo setup is you can use single tools (editor, testing tools, debugger, git repository) for UI and Server.
+
 ### Setup
 Open VSCode integrated terminal and install dependencies by enter command below:
 
