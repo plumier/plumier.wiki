@@ -35,9 +35,20 @@ We will use [Plumier SQL React Basic Starter](https://github.com/ktutnik/plumier
 
 Refer to the [project readme file](https://github.com/ktutnik/plumier-sql-react-starter/blob/master/README.md) for more information
 
-### Setup
-Start by [download the project starter](https://codeload.github.com/ktutnik/plumier-sql-react-starter/zip/master), extract to directory you like and open with VsCode.
+### File Structure
+Start by [download the project starter](https://codeload.github.com/ktutnik/plumier-sql-react-starter/zip/master), extract to directory you like and open with VSCode.
 
+Project starter is a [monorepo project](https://yarnpkg.com/blog/2017/08/02/introducing-workspaces/) contains 3 projects: Core, Server and UI like picture below:
+
+![File Structure](images/01-file-structure.png)
+
+Each projects is a regular JavaScript project with their own `package.json`
+
+* Core project, is a project contains shareable code that can be used in Server or UI. This project should dependent to a pure JavaScript package (should not contains NodeJS related packages or React related packages). 
+* Server project is a Plumier project that will be serve the JSON API. By default it hosted in its own web server `http://localhost:8000`.
+* UI Project is a React app created using `create-react-app`. By default starter project comes with TypeScript version of React app, you can delete and generate your own version using `create-react-app` if you like.
+
+### Setup
 Open VSCode integrated terminal and install dependencies by enter command below:
 
 ```
