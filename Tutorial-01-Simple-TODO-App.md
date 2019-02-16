@@ -146,7 +146,7 @@ We call `baseTable()` function which is provided by the project starter to setup
 ### Setup MySQL
 knex can target many database, they are: Postgres, MSSQL, MySQL, MariaDB, SQLite3, Oracle, and Amazon Redshift. But on this example we will use MySQL.
 
-Project starter doesn't come with default database driver, we need to install driver manually. So here wi will install `mysql2` package
+Project starter doesn't come with default database driver, we need to install driver manually. 
 
 Go to VSCode integrated terminal and enter command below
 
