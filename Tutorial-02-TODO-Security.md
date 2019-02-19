@@ -5,11 +5,11 @@ This tutorial is the second part of Plumier SQL React tutorial series:
 On this tutorial we will discussed more advanced stuff then previous tutorial, it will cover:
 
 1. Create token based authentication using `jsonwebtoken` 
-2. Securing resource (route) based on user role 
-3. Securing data using parameter authorization
-4. Migrate database schema match the new requirements
+2. Migrate database schema match the new requirements
+3. Securing resource (route) based on user role 
+4. Securing data using parameter authorization
 
-We will use our previous project created in tutorial 1 and add more requirements.
+We will use our previous project created in tutorial 1 and add more requirements. You can download our previous project from [here](https://github.com/plumier/plumier-sql-react-starter/archive/tutorial-01-simple-todo.zip)
 
 # Project Description
 
@@ -25,6 +25,8 @@ Our previous TODO App v 1.0 already running and working great, now we will add m
 - List of users (this menu only visible by admin)
 - Admin can set other user as Admin
 - Admin can disabled other Admin
+
+You can download the full source code of the project from [here](https://github.com/plumier/plumier-sql-react-starter/archive/tutorial-02-todo-security.zip)
 
 # Create Domain
 Based on the new requirements, we will need to add more domains to our Todo App they are: User domain to represent the user of our App. User Claims domain represent the current login user. And we will need to modify our previous Todo domain and add association to User.
@@ -108,24 +110,132 @@ By providing DB Migration will make schema modification easy and consistent for 
 
 Keep in mind DB Migration is as important as other part of application logic, its also require intensive testing to make sure the deployment process work like expected.
 
-> Before modifying migration on specific version on local development, you must do rollback to previous version to prevent unexpected migration error.
+> Before modifying migration on specific version on local development, you must do rollback into previous version to prevent unexpected migration error.
 
 ### Add user migration 
+First step on our v2.0 db migration is adding User migration. Add a new file inside `packages/server/db/migrations` named `v2.0.0_security.ts` and type code below:
+
+```typescript
+export async function up(knex: Knex): Promise<any> {
+    return knex.transaction(trx => {
+        return trx.schema
+            .createTable("User", t => {
+                baseTable(t, trx)
+                t.string("email", 64)
+                t.string("displayName", 64)
+                t.string("password", 128)
+                t.string("provider", 10)
+                t.string("role", 10)
+            })
+    })
+};
+
+export async function down(knex: Knex): Promise<any> {
+    return knex.transaction(trx => {
+        return trx.schema
+            .dropTable("User")
+    })
+};
+```
+
+We add new table named `User` with appropriate columns match with properties defined on `User` domain. 
+
 ### Seed Default Admin
-### Testing Migration
+Next we need to add default user with Admin role, so after installation we can set some users as Admin. Todo that we use knex seed to add default user.
+
+Navigate to file `packages/server/db/seeds/seeds.ts` and add default user under the comment `//add seeds here`:
+
+```typescript
+addIfNotExists<User>("User", { email: "admin@todo.app" }, async () => ({
+    email: "admin@todo.app",
+    displayName: "Admin",
+    password: await bcrypt.hash("123456", 10)
+}))
+```
+
+We used predefined function `addIfNotExists` to add user into database and make sure its not add them twice.
+
 ### Modify Todo Schema 
+The next step is we need to modify the `Todo` table created previously on v1.0 and add some new columns. 
+1. Add association to `User` table
+2. Add new `visibility` column.
+
+To do that, we need to add more logic on our v2.0 migration file like below:
+
+```typescript
+//add association to user
+//add visibility column
+.alterTable("Todo", t => {
+    t.bigInteger("userId").unsigned().references("id").inTable("User")
+    t.string("visibility", 10)
+})
+//add default value Public to visibility column
+.then(x => trx("Todo").update({ visibility: "Public" }))
+```
+
+If you are confuse where to put the code go see the full [source code](plumier-sql-react-starter/packages/server/db/migrations/v2.0.0_security.ts) for clarity.
+
+Above code will alter `Todo` table and add `userId` column for association and add `visibility` column. Next we add default value for `visibility` column for all records created using v1.0
+
+### Testing Migration
+Like mentioned before, we must test our db migration intensively to make sure our deployment go smoothly. 
+
+To test our db migration, enter following code on the VSCode integrated terminal
+
+```bash
+$ yarn workspace server migrate:latest
+```
+
+Above code will migrate our database schema from v1.0 to v2.0. Check from your database client and check if `User` and `Todo` table added and populate with default values defined on the migration script.
+
+Try testing migration from an empty database. Delete all tables including `_kex_migrations` and `_knex_migrations_lock` and then run the migration script, and check if database schema created correctly.
 
 # Modify Server Configuration 
-modify config.yaml
-### Adding JWT Secret
-### Generate Secrete 
-Use https://passwordsgenerator.net/ 
+Project starter comes with default YAML configuration, it also provided interface for type safety. You can find this interface inside `packages/server/src/config.ts` file.
+
+Next we need to add configuration to store JWT Secret which will be used to signed and verify the JWT token. To do that we need to add new property inside `Config` interface inside `config.ts` file so we will get type safety and VSCode intellisense properly.
+
+```typescript
+export interface Config {
+    dbUri:string,
+    jwtSecret:string //<--- new
+}
+```
+
+Now we ready to add configuration in the `config.yaml` file. Navigate to `packages/server/config.yaml` and change configuration like below:
+
+```yaml
+jwtSecret: "n3gWaps?GZx2PDgmNZd4btGxv86B9hnW9LSBAJpVMqweSCq79K35PK3P%4tc$*mQ+MnNBYfkEFR?6bnz^^4w43@3@NzAn7aRs&S3YqGG$U-%Aezz!4GAQfbM@3WpcqDP"
+```
+
+Random string above generated using online [password generator](https://passwordsgenerator.net/) to easily get random string.
 
 # Add Dependencies
-add jsonwebtoken, bcrypt
+Project setup and configuration is ready, now we ready to add packages that we need from NPM Registry. For server side we will need two more packages which is `jsonwebtoken` to sign and verify JWT and `bcrypt` to hash user password.
 
-# User Controller
-### Generate Controller Script
+You can use more advanced hashing package such as `argon2` for more security against brute force. But on this example we will stick on the `bcrypt`.
+
+Go to VSCode integrated terminal and enter command below
+
+```bash
+$ yarn workspace server add jsonwebtoken @types/jsonwebtoken bcrypt @types/bcrypt
+```
+
+# Generate User Controller
+Project starter comes with a simple npm script to generate controller. You can check the logic inside `scripts/generate-controller.ts` and it uses EJS file template inside `scripts/template/controller.ejs`. It can be used to generate controller based on provided domain name. 
+
+We already created `User` domain, so now we will generate `UserController` using generate script. 
+
+Open VSCode integrated terminal and enter code below
+
+```bash
+$ yarn gen:controller User
+```
+
+Above code will create a new file in `packages/server/src/controller/api/user-controller.ts`. The new created controller will serve Restful API on `/api/user` with verbs `POST`, `PUT`, `GET`, `DELETE`.
+
+# Testing User API
+
 
 # Create Custom Validator
 explain about how to create custom validator on Plumier, and how to create separate logic validator and why do we need them
