@@ -1,7 +1,7 @@
-Documentation below is a quick overview of Plumier features. It explain about Plumier key features. 
+Plumier is a NodeJS REST API framework which created on top of Koa and uses TypeScript language. Plumier is battery included framework designed to be fast, flexible and unopinonated.
 
-## Framework Overview
-Simplest Plumier application consists of two parts: controller and entry point and controller. Entry point is the Plumier application that will host the REST API and controller is the handler of each http request.
+## Framework
+Simplest Plumier application consists of two parts: controller and entry point. Entry point is the Plumier startup application that will host the REST API and controller is the handler of http request.
 
 ```typescript
 import Plumier, { WebApiFacility } from "plumier"
@@ -20,7 +20,7 @@ new Plumier()
 ```
 
 
-Above snippet will host a simple REST API service `GET /hello/index` and listen to port 8000. When requested using http client it simply returned JSON `{ "message", "Hello world!" }`. 
+Above snippet will host a simple REST API service `GET /hello/index` and listen to port 8000. It uses simple convention routing which by default will generate controller method into `GET` route. When requested using http client it simply returned JSON `{ "message", "Hello world!" }`. 
 Example above showing that Controller manually registered on `WebApiFacility`, by default Plumier will look into `controller/` directory and traverse through all classes that is named end with `Controller`.
 
 > Its recommended to start Plumier project using `plumier-starter` cli for better project template and code separation. 
