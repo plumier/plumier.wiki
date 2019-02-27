@@ -41,19 +41,10 @@ export type UserRole = "Admin" | "User";
 export class User extends DomainBase {
     constructor(
         @val.email()
-        @val.length({ max: 64 })
         public email: string,
-
-        @val.length({ max: 64 })
         public displayName: string,
-
-        @val.length({ max: 64 })
         public password: string,
-
-        @val.length({ max: 10 })
         public provider: "Local" | "Facebook" | "Google",
-
-        @val.length({ max: 10 })
         public role: UserRole
     ) { super() }
 }
@@ -86,13 +77,11 @@ Some modification needed on `Todo` domain defined on v1.0. On v2.0 todo will be 
 @domain()
 export class Todo extends DomainBase {
     constructor(
-        @val.length({ max: 64 })
         public title: string,
 
-        @val.length({ max: 10 })
         public visibility: "Public" | "Private",
 
-        @val.optional()
+        @authorize.role("Machine")
         public userId?:number,
 
         @val.optional()
@@ -121,11 +110,11 @@ export async function up(knex: Knex): Promise<any> {
         return trx.schema
             .createTable("User", t => {
                 baseTable(t, trx)
-                t.string("email", 64)
-                t.string("displayName", 64)
-                t.string("password", 128)
-                t.string("provider", 10)
-                t.string("role", 10)
+                t.string("email")
+                t.string("displayName")
+                t.string("password")
+                t.string("provider")
+                t.string("role")
             })
     })
 };
