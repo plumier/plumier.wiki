@@ -20,13 +20,13 @@ new Plumier()
 ```
 
 
-Above snippet will host a simple REST API service `GET /hello/index` and listen to port 8000. It uses simple convention routing which by default will generate controller method into `GET` route. When requested using http client it simply returned JSON `{ "message", "Hello world!" }`. 
+Above snippet will host a simple REST API service `GET /hello/index` and listen to port 8000. It uses simple routing by convention which by default will generate controller method into `GET` route. When requested using http client it simply returned JSON `{ "message", "Hello world!" }`. 
 Example above showing that Controller manually registered on `WebApiFacility`, by default Plumier will look into `controller/` directory and traverse through all classes that is named end with `Controller`.
 
-> Its recommended to start Plumier project using `plumier-starter` cli for better project template and code separation. 
+> Its recommended to start Plumier project using `plumier-starter` which provided some ready to use starter with some best practices. 
 
 ## Routing 
-Plumier provided flexible routing by using decorator. It also uses directory structure to generate routes so it provided good code separation.
+Plumier provided flexible routing by using decorator. It also uses directory structure to generate routes to provided better code separation.
 
 ```typescript
 // file: controller/api/v1/animal-controller.ts
@@ -38,7 +38,7 @@ export class AnimalsController {
 }
 ```
 
-Controller above will generate route below
+Controller above will generate into route below
 
 ```
 GET /api/v1/animals/list?offset=0&limit=<optional>
@@ -46,7 +46,9 @@ GET /api/v1/animals/list?offset=0&limit=<optional>
 
 Above controller showing that Plumier provided convention over configuration by generating route based on directory name, controller name, action name and parameters name.
 
-Controller separation by using directory is good and straight forward when you want differentiate between your UI controller and API controller by directory or even between your API controller based on their version.
+Controller separation by using directory is good and straight forward to differentiate between UI controller, API controller and API version.
+
+Plumier provided flexible routing configuration that can be used to create routes with restful best practice.
 
 ```typescript
 export class AnimalsController {
@@ -77,7 +79,7 @@ export class AnimalsController {
 }
 ```
 
-Above routing configuration used to create Restful api, it will generate routes below:
+Above routing configuration used to create restful api, it will generate routes below:
 
 ```
 GET     /animals?offset=0&limit=<optional>
@@ -87,30 +89,34 @@ PUT     /animals/:id
 DELETE  /animals/:id 
 ```
 
-Take a look at the complete [cheat sheet](route-generation-cheat-sheet) on how to configure routes. It can be configured for more complex routing such as [nested Restful api](route-generation-cheat-sheet#example-nested-restful-api)
+Notice that the different between `@route.get()` and `@route.get("")`. the string parameter passed into the route method has various meaning: [relative override](route-generation-cheat-sheet#relative-route-override), [absolute override](route-generation-cheat-sheet#absolute-route-override) and [ignore override](route-generation-cheat-sheet#ignore-action-name)
+
+Take a look at the complete [cheat sheet](route-generation-cheat-sheet) on how to configure routes. It also can be used for more complex routing such as [nested restful api](route-generation-cheat-sheet#example-nested-restful-api)
 
 
 ## Type Converter
-Plumier has its own [dedicated reflection library](https://github.com/plumier/tinspector), that make it aware about design type and reflection. By using those reflection library Plumier can provide data conversion from request input into proper data type implicitly without further configuration.
+Plumier has its own [dedicated reflection library](https://github.com/plumier/tinspector), that make it aware about TypeScript type annotation and reflection. By using those reflection library Plumier can provide data conversion from request data into proper data type implicitly without further configuration.
 
 ```typescript
 export class AnimalsController {
     @route.get("")
-    list(offset:number, limit:number=50){
+    list(date:Date, offset:number, limit:number=50){
+        console.log("Type of date:", typeof date.constructor.name)
         console.log("Type of offset:", typeof offset)
         console.log("Type of limit:", typeof limit)
     }
 }
 ```
 
-By using controller above, if we provided request `GET /animals?offset=0&limit=25`, controller will print: 
+By using controller above, if we provided request `GET /animals?date=2017-12-3&offset=0&limit=25`, controller will print: 
 
 ```
+Type of date: Date
 Type of offset: number
 Type of limit: number
 ```
 
-Below is more example of type conversion provided by Plumier, we modify our previous restful api like below:
+Below is more example of type conversion using POST request, we modify our previous restful api like below:
 
 ```typescript
 @domain()
@@ -124,15 +130,17 @@ export class Animal {
 
 export class AnimalsController {
     @route.post("")
-    save(data:Animal){
-        console.log("Type of name:", typeof data.name)
-        console.log("Type of birthDate:", data.birthDate.constructor.name)
-        console.log("Type of isDeceased:", typeof data.isDeceased)
+    save(animal:Animal){
+        console.log("Type of name:", typeof animal.name)
+        console.log("Type of birthDate:", animal.birthDate.constructor.name)
+        console.log("Type of isDeceased:", typeof animal.isDeceased)
     }
 }
 ```
 
-Above code is restful api for `POST /animals`, `save` method uses `Animal` domain which an ES6 class that uses parameter properties. `@domain()` decorator is required for TypeScript to provided a design type reflection. If we provided below POST request using controller above
+Above code is restful api for `POST /animals`, `save` method uses `Animal` domain as its parameter. `Animal` class is a regular ES6 class that uses parameter properties. `@domain()` decorator is required for TypeScript to provided a design type reflection. 
+
+If we provided below POST request using controller above
 
 ```bash
 curl --header "Content-Type: application/json" \
@@ -149,4 +157,38 @@ Type of birthDate: Date
 Type of isDeceased: boolean
 ```
 
+Refer to [converter documentation](converters) for more information about Plumier type conversion.
+
 ## Parameter Binding
+Plumier provided parameter binding to bind request data into method parameters, and provided convention that is easy to read and testable.
+
+Plumier supported various type of parameter binding: [decorator binding](parameter-binding#decorator-binding), [name binding](parameter-binding#name-binding), [model binding](parameter-binding#model-binding). 
+
+```typescript
+@domain()
+export class Animal {
+    constructor(
+        public name:string,
+        public birthDate:Date,
+        public isDeceased:boolean
+    ){}
+}
+
+export class AnimalsController {
+    @route.post("")
+    save(animal:Animal){
+        //implementation
+    }
+}
+```
+
+Above controller is from our previous example, it uses model binding to bound request body into `animal` parameter. Plumier also provided name binding, it useful when request body only have a few properties and you don't want to declare a domain for them.
+
+```typescript
+export class AuthController {
+    @route.post()
+
+}
+```
+
+## Testable

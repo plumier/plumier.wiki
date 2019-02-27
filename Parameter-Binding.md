@@ -4,16 +4,6 @@ Parameter binding is a process on passing request part (context/query/body) into
 * Name binding: Bind query or request body part into action parameter based on parameter name.
 * Model binding: Bind request body into parameter which is of type custom class and doesn't match above criteria (decorator binding, name binding)
 
-## Behavior
-In order to properly bound the request, plumier use priority based on parameter binding kind above.
-
-* Decorator binding is be the first priority
-* Name binding is the second priority
-* Model binding is the last
-
-Its mean when an action parameter decorated with `@bind` decorator it will not further check for name binding nor model binding. If an action parameter doesn't decorated with `@bind` but its name match with a query parameter, it will not further check for model binding and so on.
-
-
 ## Decorator Binding
 Bind action parameter using `@bind` decorator, there are 5 types of decorator bindings.
 
@@ -260,7 +250,7 @@ class Animal{
 
 class AnimalController {
     @route.post()
-    save(type:stirng, animal:Animal){}
+    save(type:string, animal:Animal){}
 }
 ```
 
@@ -278,3 +268,12 @@ body:
 
 Above code, the `animal` parameter in `save` action will automatically bound with request body.
 
+
+## Behavior
+In order to properly bound the request, plumier use priority based on parameter binding kind above.
+
+* Decorator binding is be the first priority
+* Name binding is the second priority
+* Model binding is the last
+
+Its mean when an action parameter decorated with `@bind` decorator it will not further check for name binding nor model binding. If an action parameter doesn't decorated with `@bind` but its name match with a query parameter, it will not further check for model binding and so on.

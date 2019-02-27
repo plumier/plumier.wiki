@@ -17,9 +17,9 @@ GET /animal/get?id=<number>
 GET /animal/list?last=<number>&limit=<number>
 ```
 
-## Basic Route (No Route Override)
+## Verb Route Override
 
-Basic route will only defined http method of the route, route will be constructed using controller name (omit controller word) and action name
+Verb route override will only override the http verb of the route, route will be constructed using controller name (omit controller word) and action name
 
 ```typescript
 export class AnimalController {
