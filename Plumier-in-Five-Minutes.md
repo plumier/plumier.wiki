@@ -101,7 +101,7 @@ Plumier has its own [dedicated reflection library](https://github.com/plumier/ti
 export class AnimalsController {
     @route.get("")
     list(date:Date, offset:number, limit:number=50){
-        console.log("Type of date:", typeof date.constructor.name)
+        console.log("Type of date:", date.constructor.name)
         console.log("Type of offset:", typeof offset)
         console.log("Type of limit:", typeof limit)
     }
