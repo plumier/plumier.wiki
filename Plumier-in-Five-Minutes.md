@@ -1,4 +1,4 @@
-Plumier is a NodeJS REST API framework which created on top of Koa and uses TypeScript language. Plumier is battery included framework designed to be fast, flexible and unopinonated.
+Plumier is a NodeJS REST API framework which created on top of [Koa](https://koajs.com/) and uses TypeScript language. Plumier is battery included framework designed to be fast, flexible and unopinonated.
 
 ## Framework
 Simplest Plumier application consists of two parts: controller and entry point. Entry point is the Plumier startup application that will host the REST API and controller is the handler of http request.
@@ -231,7 +231,103 @@ export class TestController {
 
 Benefit of using parameter binding is make code simpler, readable and easy to test because its make controller free from request object. Read the full documentation about parameter binding [here](parameter-binding)
 
-## Validator
+## Validation
+Plumier provided decorator based validator uses [Validator](https://www.npmjs.com/package/validator) package. Validator `@val` decorator can be applied on parameter or inside domain properties.
+
+```typescript
+export class AuthController {
+    @route.post()
+    login(@val.email() email:string, password:string){
+        //implementation
+    }
+}
+```
+
+Above example showing that validator applied inline on method parameter. It can be modified using domain which will result in the same behavior.
+
+```typescript
+@domain()
+export class Auth {
+    constructor(
+        @val.email()
+        public email:string,
+        public password:string
+    )
+}
+
+export class AuthController {
+    @route.post()
+    login(auth:Auth){
+        //implementation
+    }
+}
+```
+
+Custom validator easily can be created using `@val.custom()` check appropriate [documentation](custom-validator) for more detail information.
+
+For more information about validator can be found in this [documentation](validation)
+
+## Security
+Plumier provided built-in function to secure route and parameter based on user role. Internally it uses [koa-jwt](https://github.com/koajs/jwt) middleware to authenticate and authorize user based on their role. To authorize specific user to access route or set parameter, you only need to decorate specific controller method with `@authorize` decorator. `@authorize` decorator can also be applied into a parameter to restrict access for user setting value to the parameter. There is some setup required before start using `@authorize` decorator can be found in [this documentation](authorization#setup).
+
+```typescript
+export class AuthController {
+    @authorize.public()
+    @route.post()
+    login(userName:string, password:string){
+        //implementation
+    }
+}
+```
+
+Above snippet showing that we applied `public` authorization into the `POST /auth/login`, by default when security is enabled all route will be secured so we need to specify `public` routes.
+
+```typescript
+export class UsersController {
+    @authorize.role("Admin")
+    @route.post()
+    role(userId:number, role:string){
+        //implementation
+    }
+}
+```
+
+Above route `POST /users/role` will only accessible by `Admin`. Internally it will check for the user role and if user role doesn't match with `Admin` then 401 Unauthorized will be returned.
+
+`@authorize` Decorator can be applied into parameter or domain property like `User` domain below
+
+```typescript
+@domain()
+export class User {
+    constructor(
+        public id:number,
+        public name:string,
+        public email:string,
+        @authorize.role("Admin")
+        public role: "User" | "Admin"
+    )
+}
+
+export class UsersController {
+    @authorize.public()
+    @route.post("")
+    save(user:User){
+        //implementation
+    }
+}
+```
+
+Above snippet showing that we provided a public user registration in `POST /users` but only `Admin` can set user `role`.
+
+Check the full [documentation](authorization) for more information about Plumier security
+
+## Performance
+Plumier relatively has small code base which make it light and fast. It uses Koa as its core http handler which is quite fast, below is comparison result of Koa, Plumier and Express.
+
+![Benchmarks](images/benchmarks.png)
+
+The benchmark project forked from Fastify benchmark project, you can test it your self [here](https://github.com/ktutnik/benchmarks). 
+
 
 
 
