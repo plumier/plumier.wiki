@@ -187,8 +187,51 @@ Above controller is from our previous example, it uses model binding to bound re
 ```typescript
 export class AuthController {
     @route.post()
-
+    login(userName:string, password:string){
+        //implementation
+    }
 }
 ```
 
-## Testable
+Above controller uses name binding to bound request body part into separate parameters without having to declare any domain. Issuing request to controller above using curl is like below
+
+```bash
+curl --header "Content-Type: application/json" \
+  --request POST \
+  --data '{ "userName": "mimi", "password":"secret" }' \
+  http://localhost:8000/auth/login
+```
+
+Using above request `userName` and `password` from request body will automatically bound to `userName` and `password` parameter. 
+
+> If you confused on why `animal` parameter bound to the whole request body but `userName` and `password` bound to request body properties, you can check into documentation about [name binding](parameter-binding#name-binding), [model binding](parameter-binding#model-binding) and their [behavior](parameter-binding#behavior)
+
+Plumier also provided parameter binding using `@bind` decorator. Example we can bind request header to the controller parameter like below:
+
+
+```typescript
+export class TestController {
+    @route.get()
+    get(@bind.header() header:any){
+        //implementation
+    }
+}
+```
+
+Or if you used provided JWT Token authentication you can bind current login user like below
+
+```typescript
+export class TestController {
+    @route.get()
+    get(@bind.user() user:any){
+        //implementation
+    }
+}
+```
+
+Benefit of using parameter binding is make code simpler, readable and easy to test because its make controller free from request object. Read the full documentation about parameter binding [here](parameter-binding)
+
+## Validator
+
+
+
