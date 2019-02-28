@@ -108,7 +108,13 @@ export class AnimalsController {
 }
 ```
 
-By using controller above, if we provided request `GET /animals?date=2017-12-3&offset=0&limit=25`, controller will print: 
+By using controller above, if we provided request below
+
+```
+GET /animals?date=2017-12-3&offset=0&limit=25
+```
+
+Controller will print: 
 
 ```
 Type of date: Date
