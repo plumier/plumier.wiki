@@ -13,7 +13,7 @@ class HelloController {
 }
 
 new Plumier()
-    .set(new WebApiFacility({ controller: HelloWorldController }))
+    .set(new WebApiFacility({ controller: HelloController }))
     .initialize()
     .then(koa => koa.listen(8000))
     .catch(er => console.error(er))
