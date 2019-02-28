@@ -9,7 +9,7 @@
 ## Tutorials
 * [01 - Simple TODO App](tutorial-01-simple-todo-app)
 
-## Guides
+## Reference
 * [Route Cheat Sheet](route-generation-cheat-sheet)
 * [Parameter binding](parameter-binding)
 * [Converters](converters)
@@ -21,7 +21,7 @@
 * [Static controller analysis](static-analysis-troubleshoot)
 * [Testing tips](testing-tips)
 
-## Extending Guides
+## Extending 
 * [Custom Validator](custom-validator)
 * [Custom Parameter Binding](custom-parameter-binding)
 * [Custom Converter](custom-converter)

@@ -276,7 +276,11 @@ Custom validator easily can be created using `@val.custom()` check appropriate [
 For more information about validator can be found in this [documentation](validation)
 
 ## Security
-Plumier provided built-in function to secure route and parameter based on user role. Internally it uses [koa-jwt](https://github.com/koajs/jwt) middleware to authenticate and authorize user based on their role. To authorize specific user to access route or set parameter, you only need to decorate specific controller method with `@authorize` decorator. `@authorize` decorator can also be applied into a parameter to restrict access for user setting value to the parameter. There is some setup required before start using `@authorize` decorator can be found in [this documentation](authorization#setup).
+Plumier provided built-in function to secure route and parameter based on user role. Internally it uses [koa-jwt](https://github.com/koajs/jwt) middleware to authenticate and authorize user based on their role. 
+
+To authorize specific user to access route or set parameter, you only need to decorate specific controller method with `@authorize` decorator. `@authorize` decorator can also be applied into a parameter to restrict access for user setting value to the parameter. 
+
+There is some setup required before start using `@authorize` decorator can be found in [this documentation](authorization#setup).
 
 ```typescript
 export class AuthController {
