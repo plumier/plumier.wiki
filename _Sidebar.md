@@ -1,11 +1,10 @@
 
 ## Fundamentals
 * [Overview: Plumier in Five Minutes](plumier-in-five-minutes)
+* [Entry Point](entry-point)
 * [Controller](controller)
-* Entry Point
 * [Middleware](middleware)
 * [Facility](facility)
-* Project Starter
 
 ## Tutorials
 * [01 - Simple TODO App](tutorial-01-simple-todo-app)

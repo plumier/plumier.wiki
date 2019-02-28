@@ -53,7 +53,7 @@ Plumier provided flexible routing configuration that can be used to create route
 ```typescript
 export class AnimalsController {
     @route.get("")
-    list(offset:number, limit:number=50){
+    list(offset:number, limit:number){
         // implementation
     }
 
@@ -82,7 +82,7 @@ export class AnimalsController {
 Above routing configuration used to create restful api, it will generate routes below:
 
 ```
-GET     /animals?offset=0&limit=<optional>
+GET     /animals?offset=<number>&limit=<number>
 GET     /animals/:id 
 POST    /animals
 PUT     /animals/:id 
@@ -100,7 +100,7 @@ Plumier has its own [dedicated reflection library](https://github.com/plumier/ti
 ```typescript
 export class AnimalsController {
     @route.get("")
-    list(date:Date, offset:number, limit:number=50){
+    list(date:Date, offset:number, limit:number){
         console.log("Type of date:", date.constructor.name)
         console.log("Type of offset:", typeof offset)
         console.log("Type of limit:", typeof limit)
