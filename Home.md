@@ -3,8 +3,10 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 
 ## Fundamentals
 * [Overview: Plumier in Five Minutes](plumier-in-five-minutes)
-* Controller
+* [Controller](controller)
 * Entry Point
+* [Middleware](middleware)
+* [Facility](facility)
 * Project Starter
 
 ## Tutorials
@@ -23,8 +25,6 @@ Delightful NodeJS Web Api Framework powered by KoaJs and TypeScript
 * [Testing tips](testing-tips)
 
 ## Extending Guides
-* [Middleware](middleware)
-* [Facility](facility)
 * [Custom Validator](custom-validator)
 * [Custom Parameter Binding](custom-parameter-binding)
 * [Custom Converter](custom-converter)

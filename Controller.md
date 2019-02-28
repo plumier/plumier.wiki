@@ -1,0 +1,1 @@
+Controller is a group of similar functionalities, for example `UserController` contains functionalities to manage User. Plumier controller is a plain ES6 class consist of 

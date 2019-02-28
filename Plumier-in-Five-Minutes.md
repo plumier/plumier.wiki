@@ -188,7 +188,9 @@ export class AnimalsController {
 }
 ```
 
-Above controller is from our previous example, it uses model binding to bound request body into `animal` parameter. Plumier also provided name binding, it useful when request body only have a few properties and you don't want to declare a domain for them.
+Above controller is from our previous example, it uses model binding to bound request body into `animal` parameter. 
+
+Plumier also provided name binding, it useful when request body only have a few properties and you don't want to declare a domain for it.
 
 ```typescript
 export class AuthController {
